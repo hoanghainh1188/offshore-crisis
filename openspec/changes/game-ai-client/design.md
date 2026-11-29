@@ -38,10 +38,15 @@
   holds either a reply (`line`, `revealed_fact_ids`) or an error code.
 
 It owns the timeout and maps failures to codes: `network`, `timeout`, `http_<status>`,
-`bad_json`, and the backend's own `error` value for `ok: false`. It never reads
-`GameState` or the clock.
+`bad_json`, and for `ok: false` the backend's `error` value when it is one of the codes in
+the `ai-backend` spec, otherwise `unknown_error`. It never reads `GameState` or the
+clock.
 - Why: AGENTS.md §10 allows the `AIClient` autoload and prefers signals across systems.
   Keeping game rules out of it means its tests are about HTTP only.
+- The mapping is a pure static function,
+  `NpcReplyResult.from_response(result: int, status: int, body: PackedByteArray)`, unit
+  tested for every `HTTPRequest` result it handles (`RESULT_SUCCESS`, `RESULT_TIMEOUT`,
+  `RESULT_CANT_CONNECT`, others → `network`), every status, bad JSON and unknown codes.
 - The actual HTTP is behind a small transport object (`HttpTransport` using an
   `HTTPRequest` child). Tests set `AIClient.transport` to a `FakeTransport` that answers
   with a chosen status and body, now or after a delay.
@@ -58,8 +63,9 @@ URL later is a data change logged in `playtest/tuning-log.md`.
 - `NpcReplyRequest.build(template, sheet, npc_id, question, asked_to_npc) -> Dictionary`.
   `asked_to_npc` is the list of earlier questions asked to this NPC this run. It reuses
   the holds rule from `DialogueRules` so `fact_id` cannot drift from the shown answer.
-- `NpcReplyCheck.accepts(result, expected_reveal: Array[StringName]) -> bool`: line 1–300
-  characters and an exact id-set match.
+- `NpcReplyCheck.accepts(result, expected_reveal: Array[StringName]) -> bool`: `line` is
+  a String of 1–300 characters, `revealed_fact_ids` is an Array of Strings with no
+  duplicates, and the ids equal the expected reveal exactly.
 - Both are static and pure, so unit tests can sweep every NPC, question and seed. This
   mirrors the server's check (defence in depth).
 
@@ -87,6 +93,11 @@ URL later is a data change logged in `playtest/tuning-log.md`.
    `finish_ask` and show the line.
 5. Close or Esc while pending: `resume`, `finish_ask` with the pre-written text, and clear
    the current id, so a late reply with that id is ignored.
+- `is_waiting()` on the panel tells the clue board a reply is pending; the board key
+  does nothing then (D8).
+- `reset_run` and the panel's `_exit_tree` drop a pending ask: the panel clears its
+  request id and resumes `ai_wait` without calling `finish_ask`, so nothing is revealed
+  or charged in the new run.
 - Why the panel and not `AIClient`: the panel already owns the ask flow, and the pause
   needs to end exactly when the ask finishes. The `ai_wait` reason name matches the
   existing comment in `RunClock.advance_minutes`.
@@ -101,15 +112,29 @@ nothing.
 confirms the Vercel rate-limit rule and the Anthropic spend limit, and the itch.io origin
 is in `ALLOWED_ORIGINS`.
 
+### D8. No clue board while waiting
+`ClueBoard._unhandled_input` ignores the board key while the dialogue panel is waiting.
+`OfficeRoom` already holds both nodes, so it gives the board a callable
+(`is_blocked: Callable`) that returns `_dialogue.is_waiting()`; the board has no direct
+reference to the panel.
+- Why: the clock is paused while waiting, so the board would give up to 8 s of free
+  thinking time per question. Blocking it also keeps "Esc while waiting closes the panel"
+  true, because the board can never sit over a waiting panel.
+- Alternative: accept the gap. Rejected by Harry in the PR #33 review.
+
 ## Risks / Trade-offs
 
 - [Wait feels slow] → 8 s timeout and the paused clock keep it fair. Tune the timeout in
   playtests.
 - [Stale reply after close or a new run] → request ids; `reset_run` clears the pending id.
 - [Budget spent on failures] → accepted: every sent request costs money on the server.
-- [Size] This is close to the 4-hour limit. If it runs over, split the panel waiting state
-  (tasks group 3) into its own change.
+- [Size] This is close to the 4-hour limit. Stop rule: if task group 3 is not done by the
+  end of the second session, split the rest of group 3 into its own change.
 - [Web CORS] Only testable after deploy; QA round 2 covers it with the itch.io origin.
+- [Native builds get 403] The editor and PC builds send no `Origin`, so they always fall
+  back. Accepted: the web build is the first target, and task 4.3 tests with the local
+  web export. Deferred to the PC-build change: send a fixed `Origin`
+  (e.g. `app://offshore-crisis`) and add it to `ALLOWED_ORIGINS`.
 
 ## Migration Plan
 
@@ -122,3 +147,4 @@ Rollback: set `backend_url` back to empty.
 ## Open Questions
 
 - The itch.io origin for `ALLOWED_ORIGINS` (known after the first upload).
+- The fixed `Origin` value for native builds (decided in the PC-build change).

@@ -41,12 +41,18 @@ deploy gate.
 - **Re-ask shows the first shown line**, AI or pre-written, with no request and no cost.
 - **Esc or Close while waiting** closes the panel and finishes the ask with the
   pre-written answer. A late reply is ignored.
+- **No clue board while waiting.** The board key does nothing while a reply is pending,
+  so the paused clock cannot be used as free thinking time.
+- **Run reset while waiting** drops the pending ask: nothing revealed, no time charged.
 
 Out of scope:
 - Setting a real `backend_url`. That is a one-line data change made after the deploy gate
   (rate-limit rule and spend limit confirmed). It is logged in `playtest/tuning-log.md`.
 - Any backend or prompt change, `/grade-report`, free-text questions, streaming.
 - Showing the player that a line came from the AI.
+- Native (editor and PC) builds reaching the backend. They send no `Origin` header, so
+  the backend answers 403 and the game falls back. A later PC-build change will send a
+  fixed `Origin` (e.g. `app://offshore-crisis`) and add it to `ALLOWED_ORIGINS`.
 
 ## Capabilities
 
@@ -58,7 +64,8 @@ Out of scope:
   - the reply check against the expected reveal;
   - the waiting state and the `ai_wait` clock pause;
   - timeout, per-run budget, fallback and its log line;
-  - re-ask showing the first shown line.
+  - re-ask showing the first shown line;
+  - dropping a pending ask when the run is reset.
 
 ### Modified Capabilities
 
@@ -67,6 +74,8 @@ Out of scope:
     but which answer applies and what it reveals still follows the Truth Sheet.
   - "Asking costs in-game time once": re-ask shows the line shown the first time, and the
     clock is paused while an AI reply is pending.
+- `clue-board`: "Board key opens and closes the board anywhere in the investigation": the
+  key does nothing while an AI reply is pending.
 
 ## Impact
 
@@ -74,7 +83,8 @@ Out of scope:
   `npc_reply_request.gd`, `npc_reply_check.gd`, transport scripts), GUT tests in
   `game/tests/unit/` and `game/tests/integration/`.
 - Changed: `game/game_state.gd` (two-step ask, budget, shown lines, `reset_run`),
-  `game/dialogue/dialogue_panel.gd` and its scene (waiting state), `game/project.godot`
+  `game/dialogue/dialogue_panel.gd` and its scene (waiting state),
+  `game/clue_board/clue_board.gd` (ignore the key while a reply is pending), `game/project.godot`
   (the `AIClient` autoload only).
 - Docs: GDD §7 and §13 if their wording differs from the final behaviour.
 - No backend, prompt or export preset changes. With the default empty `backend_url` the

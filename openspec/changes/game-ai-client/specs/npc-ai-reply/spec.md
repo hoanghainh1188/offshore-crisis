@@ -64,8 +64,8 @@ same holds rule.
 
 ### Requirement: Reply is checked against the expected reveal
 The game SHALL show the AI line only when the response is HTTP 200 with `ok: true`, the
-reply `line` is 1–300 characters, and `revealed_fact_ids` equals the expected reveal
-exactly: `[fact_id]` when the NPC holds the fact, otherwise `[]`. In every other case it
+reply `line` is a string of 1–300 characters, `revealed_fact_ids` is an array of strings
+with no duplicates, and it equals the expected reveal exactly: `[fact_id]` when the NPC holds the fact, otherwise `[]`. In every other case it
 SHALL show the pre-written answer.
 
 #### Scenario: Valid reply that reveals the held fact
@@ -79,6 +79,11 @@ SHALL show the pre-written answer.
 #### Scenario: Reply misses the held fact
 - **WHEN** Linh holds the question's fact but the reply tags no fact
 - **THEN** the pre-written "holds" answer is shown and the fact is revealed
+
+#### Scenario: Wrong types
+- **WHEN** the reply's `line` is a number, or `revealed_fact_ids` holds a non-string or a
+  duplicate id
+- **THEN** the pre-written answer is shown
 
 #### Scenario: Empty line
 - **WHEN** the reply's `line` is empty
@@ -128,6 +133,16 @@ that arrives later SHALL be ignored.
 - **THEN** the panel closes, the question counts as asked with its reveal and time cost,
   the clock is not paused by `ai_wait`, and a reply that arrives later changes nothing
 
+### Requirement: Pending ask ends with the run
+When the run is reset or left while a reply is pending, the pending ask SHALL be dropped:
+nothing is revealed, no time is charged, the question is not marked asked, and the clock
+is not paused by `ai_wait`. A reply that arrives later SHALL change nothing.
+
+#### Scenario: New run while waiting
+- **WHEN** a reply is pending and the run is reset
+- **THEN** the new run has no revealed facts and no asked questions from that ask, its
+  clock is not paused by `ai_wait`, and a reply that arrives later changes nothing
+
 ### Requirement: Request timeout
 The game SHALL give up on a request after the timeout in the AI data file (default 8 real
 seconds) and show the pre-written answer.
@@ -154,12 +169,18 @@ show the pre-written answer with no request. A new run SHALL start with the full
 The game SHALL show the pre-written answer when the request fails for any reason: network
 error, timeout, non-200 status, body that is not JSON, `ok: false`, or a failed reply
 check. Each fallback SHALL log one line `[ai] fallback <npc_id> <question_id>
-reason=<code>` and SHALL NOT log the reply text or the request body.
+reason=<code>` and SHALL NOT log the reply text or the request body. `<code>` SHALL be a
+code the game knows; any other error string from the server SHALL be logged as
+`unknown_error`.
 
 #### Scenario: Backend returns 503
 - **WHEN** the backend answers HTTP 503
 - **THEN** the pre-written answer is shown and `[ai] fallback linh <question_id>
   reason=http_503` is logged
+
+#### Scenario: Unknown server error code
+- **WHEN** the backend answers `ok: false` with an error string the game does not know
+- **THEN** the pre-written answer is shown and the logged reason is `unknown_error`
 
 #### Scenario: Body is not JSON
 - **WHEN** the backend answers 200 with a body that is not JSON
