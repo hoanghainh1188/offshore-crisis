@@ -22,7 +22,10 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-DATA_GLOBS = ["game/case/templates/*.json", "game/artifacts/*.json", "game/dialogue/*.json"]
+DATA_GLOBS = [
+    "game/case/templates/*.json", "game/artifacts/*.json", "game/dialogue/*.json",
+    "game/report/*.json",
+]
 # Game scripts may hold UI marks; addons and tests are not shown to the player.
 SCRIPT_GLOB = "game/**/*.gd"
 SKIPPED_SCRIPT_DIRS = ("game/addons/", "game/tests/")

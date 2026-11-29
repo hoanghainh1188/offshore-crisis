@@ -42,9 +42,9 @@ func test_clock_keeps_running_while_reading() -> void:
 	assert_almost_eq(before - GameState.clock.remaining_seconds, elapsed, 0.25)
 
 
-func test_time_up_while_reading_shows_the_meeting() -> void:
+func test_time_up_while_reading_shows_the_report_form() -> void:
 	await _start_run(0.5)
 	_open_viewer()
-	await wait_until(func() -> bool: return _run.current_screen.name == &"MeetingPlaceholder", 3.0)
-	assert_eq(_run.current_screen.name, &"MeetingPlaceholder")
+	await wait_until(func() -> bool: return _run.current_screen is ReportForm, 3.0)
+	assert_is(_run.current_screen, ReportForm)
 	assert_null(_run.find_child("ArtifactViewer", true, false), "viewer is gone")

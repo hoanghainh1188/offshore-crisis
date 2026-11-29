@@ -9,6 +9,7 @@ const DATA_FILES: Array[String] = [
 	"res://case/templates/wrong_delivery.json",
 	"res://artifacts/artifact_filler.json",
 	"res://dialogue/dialogue_offline.json",
+	"res://report/report_form.json",
 ]
 ## Script folders that are not game UI and are skipped by the code scan.
 const SKIPPED_DIRS: Array[String] = ["res://addons", "res://tests"]
