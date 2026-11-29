@@ -46,3 +46,9 @@
 - Built the game side of AI phrasing behind an empty `backend_url`; behaviour unchanged.
 - Reveal and time cost are decided before any request and applied once, after the line.
 - 362/362 GUT tests, web export OK; manual backend check waits for the Vercel link.
+
+## Devlog — 2026-11-29 (QA and archive)
+
+- Antigravity QA (`playtest/qa-game-ai-client.md`): 44/44 scenarios PASS, no bugs.
+- Synced `npc-ai-reply` (new), `npc-dialogue` and `clue-board` into `openspec/specs/` and archived.
+- Still open after deploy: task 4.3 check with `vercel dev` and the real `backend_url`.
