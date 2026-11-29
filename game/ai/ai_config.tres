@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="AIConfig" format=3]
+
+[ext_resource type="Script" path="res://ai/ai_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+backend_url = ""
+timeout_seconds = 8.0
+run_call_budget = 40
