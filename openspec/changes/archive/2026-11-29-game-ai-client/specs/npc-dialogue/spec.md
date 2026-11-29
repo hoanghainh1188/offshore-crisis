@@ -3,13 +3,11 @@
 ## MODIFIED Requirements
 
 ### Requirement: Answer follows the Truth Sheet and attitude
-Each question SHALL be about one fact or about none. When this NPC is the fact's holder in
-the run's Truth Sheet, the panel SHALL show the question's "holds" answer for the NPC's
-attitude this run. Otherwise, or when the question is about no fact, it SHALL show the
-"does not hold" answer for that attitude. Every question SHALL have answers for every
-attitude in that NPC's attitude pool. The shown text MAY be an AI phrasing of that answer
-(see `npc-ai-reply`); which answer applies and what it reveals SHALL still follow these
-rules.
+Each question SHALL be about one fact or about none. When this NPC holds the fact in the
+run's Truth Sheet, the panel SHALL show the question's "holds" answer for the NPC's
+attitude this run; otherwise it SHALL show the "does not hold" answer for that attitude.
+Every question SHALL have answers for every attitude in the NPC's pool. The text MAY be an
+AI phrasing (`npc-ai-reply`); what it reveals SHALL still follow these rules.
 
 #### Scenario: NPC holds the fact
 - **WHEN** the Truth Sheet gives `fact_lit_ticket_calendar` to `npc:linh`, Linh's attitude
@@ -33,13 +31,12 @@ rules.
 - **THEN** whichever line is shown, nothing is revealed
 
 ### Requirement: Asking costs in-game time once
-Asking a question for the first time in a run SHALL advance the office time by the
-question cost from a data file (default 15 in-game minutes for NPCs in the room, and a
-higher remote cost — default 30 in-game minutes — for calling Tanaka-san via the Meeting
-Room Screen). Opening the dialogue panel SHALL NOT cost time. Asking the same question
-again SHALL show the line shown the first time, cost nothing and reveal nothing. Asked
-questions SHALL be marked in the list. While the panel is open the clock SHALL keep
-running in real time, except while an AI reply is pending (see `npc-ai-reply`).
+A question's first ask in a run SHALL advance the office time by the cost in a data file
+(default 15 in-game minutes in the room, 30 for Tanaka-san via the Meeting Room Screen).
+Opening the panel SHALL NOT cost time. Asking again SHALL show the first shown line, cost
+nothing and reveal nothing. Asked questions SHALL be marked in the list. With the panel
+open the clock SHALL keep running in real time, except while an AI reply is pending
+(`npc-ai-reply`).
 
 #### Scenario: First ask
 - **WHEN** the office time is 10:00 and the player asks an in-room NPC a new question
