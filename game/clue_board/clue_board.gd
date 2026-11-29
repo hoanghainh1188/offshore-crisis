@@ -17,6 +17,9 @@ const PIN_MARGIN: Vector2 = Vector2(6, 6)
 var _tray_cards: Dictionary[StringName, ClueCardView] = {}
 var _pinned_cards: Dictionary[StringName, ClueCardView] = {}
 var _return_focus: Control = null
+## Set by the office: returns true while the board key must do nothing (an AI reply is
+## pending in the dialogue panel, specs/clue-board). The board holds no panel reference.
+var is_blocked: Callable = func() -> bool: return false
 
 @onready var _tray_list: VBoxContainer = %TrayList
 @onready var _empty_label: Label = %EmptyLabel
@@ -34,6 +37,8 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"clue_board"):
+		if not visible and is_blocked.call():
+			return
 		if visible:
 			close()
 		else:

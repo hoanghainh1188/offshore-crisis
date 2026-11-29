@@ -19,10 +19,8 @@ static func visible_questions(questions: Array[DialogueData.Question],
 ## non-answer. The wording follows the NPC's attitude this run.
 static func answer(question: DialogueData.Question, npc_id: StringName, sheet: TruthSheet) -> DialogueAnswer:
 	var result: DialogueAnswer = DialogueAnswer.new()
-	var attitude: StringName = _attitude(question, npc_id, sheet)
-	var holds: bool = sheet != null and question.fact != &"" \
-		and sheet.knowledge.get(question.fact, "") == "npc:%s" % npc_id
-	if holds:
+	var attitude: StringName = attitude_for(question, npc_id, sheet)
+	if holds(question, npc_id, sheet):
 		result.text = question.holds[attitude]
 		result.reveals = question.fact
 	else:
@@ -30,8 +28,14 @@ static func answer(question: DialogueData.Question, npc_id: StringName, sheet: T
 	return result
 
 
+## True when this NPC holds the question's fact in this run's Truth Sheet.
+static func holds(question: DialogueData.Question, npc_id: StringName, sheet: TruthSheet) -> bool:
+	return sheet != null and question.fact != &"" \
+		and sheet.knowledge.get(question.fact, "") == "npc:%s" % npc_id
+
+
 ## The run's attitude, or the first written one when there is no case (e.g. office tests).
-static func _attitude(question: DialogueData.Question, npc_id: StringName, sheet: TruthSheet) -> StringName:
+static func attitude_for(question: DialogueData.Question, npc_id: StringName, sheet: TruthSheet) -> StringName:
 	if sheet != null and sheet.attitudes.has(npc_id) and question.not_held.has(sheet.attitudes[npc_id]):
 		return sheet.attitudes[npc_id]
 	return question.not_held.keys()[0]

@@ -111,7 +111,7 @@ Each NPC has:
 ## 7. Dialogue system
 
 - The player **picks questions** from a list. No free-text questions in MVP.
-- Each question costs in-game time the first time it is asked (default: 15 in-game minutes). Asking it again is free.
+- Each question costs in-game time the first time it is asked (default: 15 in-game minutes). Asking it again is free and shows the same line as the first time.
 - Questions to Tanaka-san over the Meeting Room Screen cost more (default: 30 in-game minutes), because the client's time is limited. Opening the call costs nothing extra.
 - Exact values live in data and are tuned in playtests.
 - The game decides what each answer reveals (from the Truth Sheet). The AI only **rephrases** the pre-written line, so NPCs do not sound like recordings.
@@ -233,6 +233,7 @@ The ending screen shows: the ending, the full hidden truth, what the player miss
 - `/npc-reply` takes ids only and looks up all text on the server, so the public URL cannot be used as a free LLM proxy. Requests without an allowed `Origin` header are refused.
 - NPC replies use a small, cheap model. The grader may use a stronger model (one call per run).
 - Per-run call budget (draft: 40 NPC calls + 2 grader calls). Over budget → canned lines.
+- The game's AI settings (backend URL, 8 s timeout, NPC call budget) live in `game/ai/ai_config.tres`. The URL stays empty until the deploy gate is passed. Only the web build can reach the backend for now: native builds send no `Origin` header.
 - Offline / API error → pre-written fallback lines per NPC and question; grader falls back to keyword scoring.
 - Every prompt lives in `prompts/` with its own test set.
 

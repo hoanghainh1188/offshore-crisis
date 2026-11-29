@@ -3,7 +3,8 @@ extends Node2D
 ## The single office room (GDD section 12). Places the player at the entrance on load and
 ## opens panels from targets: the Document Shelf and the PC Terminal open the artifact
 ## viewer (specs/artifact-viewer), NPCs with dialogue open the dialogue panel (specs/npc-dialogue).
-## The clue board opens with its own key, also over an open panel (specs/clue-board).
+## The clue board opens with its own key, also over an open panel, but not while an AI
+## reply is pending (specs/clue-board).
 
 @onready var _spawn: Marker2D = $EntranceSpawn
 @onready var _player: Player = $Player
@@ -27,6 +28,9 @@ func _ready() -> void:
 	_dialogue.closed.connect(_unfreeze_player)
 	_board.opened.connect(_freeze_player)
 	_board.closed.connect(_unfreeze_player)
+	# The clock is paused while an AI reply is pending; the board must not turn that into
+	# free thinking time.
+	_board.is_blocked = _dialogue.is_waiting
 	for node: Node in $Interactables.get_children():
 		var target: Interactable = node as Interactable
 		if target != null and target.kind == Interactable.Kind.NPC and _dialogue.has_dialogue(target.id):
