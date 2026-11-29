@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "line": { "type": "string" },
+    "revealed_fact_ids": { "type": "array", "items": { "type": "string" } }
+  },
+  "required": ["line", "revealed_fact_ids"],
+  "additionalProperties": false
+}

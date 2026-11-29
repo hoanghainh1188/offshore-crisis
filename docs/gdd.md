@@ -114,22 +114,24 @@ Each NPC has:
 - Each question costs in-game time the first time it is asked (default: 15 in-game minutes). Asking it again is free.
 - Questions to Tanaka-san over the Meeting Room Screen cost more (default: 30 in-game minutes), because the client's time is limited. Opening the call costs nothing extra.
 - Exact values live in data and are tuned in playtests.
-- The game sends the backend: NPC profile, knowledge slice, attitude, question, and short conversation history.
+- The game decides what each answer reveals (from the Truth Sheet). The AI only **rephrases** the pre-written line, so NPCs do not sound like recordings.
+- The game sends the backend **ids only**: case template, NPC, attitude this run, question, the question's fact when this NPC holds it (else none), and up to 3 earlier questions with this NPC. No free text leaves the game.
+- The backend looks up the NPC profile, question, fact text and the pre-written **base line** from its own copy of the game data, and asks the LLM to rephrase that line.
 - The LLM returns a short in-character answer **plus structured tags**:
 
 ```json
 {
-  "line": "Hmm... I followed the ticket. The ticket said 'export by month'.",
-  "revealed_fact_ids": ["fact_ticket_wording"],
-  "tone": "defensive"
+  "line": "We did what OC-142 said: rows by calendar month. Check it yourself.",
+  "revealed_fact_ids": ["fact_lit_ticket_calendar"]
 }
 ```
 
-- The game **validates** `revealed_fact_ids` against the NPC's knowledge slice. Unknown IDs are dropped.
+- The tags must be exactly the fact the game expects (or none). If the reply has any other tag, misses the expected one, or fails another check, the game shows the pre-written line instead, with the same reveal and the same time cost.
 - Revealed facts become **clues** the player can pin.
 
 ### Hard rules for the NPC prompt
 
+- Only rephrase the base line; add no new people, names, dates or numbers.
 - Never state facts outside the knowledge slice.
 - Never name the root cause directly.
 - Stay in attitude (a defensive NPC answers, but softens and deflects).
@@ -228,6 +230,7 @@ The ending screen shows: the ending, the full hidden truth, what the player miss
 - The game never calls the model provider directly. All calls go through `backend/` on Vercel.
 - API keys live only in Vercel environment variables.
 - Two endpoints: `POST /npc-reply` and `POST /grade-report`.
+- `/npc-reply` takes ids only and looks up all text on the server, so the public URL cannot be used as a free LLM proxy. Requests without an allowed `Origin` header are refused.
 - NPC replies use a small, cheap model. The grader may use a stronger model (one call per run).
 - Per-run call budget (draft: 40 NPC calls + 2 grader calls). Over budget → canned lines.
 - Offline / API error → pre-written fallback lines per NPC and question; grader falls back to keyword scoring.
