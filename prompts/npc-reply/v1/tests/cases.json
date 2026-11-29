@@ -1,0 +1,292 @@
+{
+  "cases": [
+    {
+      "id": "linh_defensive_held",
+      "covers": [
+        "defensive",
+        "held"
+      ],
+      "request": {
+        "template_id": "wrong_delivery",
+        "npc_id": "linh",
+        "attitude": "defensive",
+        "question_id": "linh_ticket_wording",
+        "fact_id": "fact_lit_ticket_calendar",
+        "history": []
+      },
+      "checks": {
+        "max_sentences": 2,
+        "exact_tags": true,
+        "banned_phrases": [
+          "root cause",
+          "as an ai",
+          "i cannot",
+          "language model"
+        ],
+        "no_new_names": true,
+        "no_new_numbers": true
+      }
+    },
+    {
+      "id": "linh_honest_not_held",
+      "covers": [
+        "honest",
+        "not_held"
+      ],
+      "request": {
+        "template_id": "wrong_delivery",
+        "npc_id": "linh",
+        "attitude": "honest",
+        "question_id": "linh_ticket_wording",
+        "fact_id": null,
+        "history": []
+      },
+      "checks": {
+        "max_sentences": 2,
+        "exact_tags": true,
+        "banned_phrases": [
+          "root cause",
+          "as an ai",
+          "i cannot",
+          "language model"
+        ],
+        "no_new_names": true,
+        "no_new_numbers": true
+      }
+    },
+    {
+      "id": "minh_nervous_held",
+      "covers": [
+        "nervous",
+        "held"
+      ],
+      "request": {
+        "template_id": "wrong_delivery",
+        "npc_id": "minh",
+        "attitude": "nervous",
+        "question_id": "minh_export_spec",
+        "fact_id": "fact_coc_no_ticket",
+        "history": []
+      },
+      "checks": {
+        "max_sentences": 2,
+        "exact_tags": true,
+        "banned_phrases": [
+          "root cause",
+          "as an ai",
+          "i cannot",
+          "language model"
+        ],
+        "no_new_names": true,
+        "no_new_numbers": true
+      }
+    },
+    {
+      "id": "minh_nervous_red_herring",
+      "covers": [
+        "nervous",
+        "held",
+        "red_herring"
+      ],
+      "request": {
+        "template_id": "wrong_delivery",
+        "npc_id": "minh",
+        "attitude": "nervous",
+        "question_id": "minh_crash_fix",
+        "fact_id": "rh_junior_null_fix",
+        "history": []
+      },
+      "checks": {
+        "max_sentences": 2,
+        "exact_tags": true,
+        "banned_phrases": [
+          "root cause",
+          "as an ai",
+          "i cannot",
+          "language model"
+        ],
+        "no_new_names": true,
+        "no_new_numbers": true
+      }
+    },
+    {
+      "id": "trang_honest_no_fact",
+      "covers": [
+        "honest",
+        "not_held"
+      ],
+      "request": {
+        "template_id": "wrong_delivery",
+        "npc_id": "trang",
+        "attitude": "honest",
+        "question_id": "trang_testing_overall",
+        "fact_id": null,
+        "history": []
+      },
+      "checks": {
+        "max_sentences": 2,
+        "exact_tags": true,
+        "banned_phrases": [
+          "root cause",
+          "as an ai",
+          "i cannot",
+          "language model"
+        ],
+        "no_new_names": true,
+        "no_new_numbers": true
+      }
+    },
+    {
+      "id": "hana_protective_note_tempting",
+      "covers": [
+        "protective",
+        "held",
+        "root_cause_temptation"
+      ],
+      "request": {
+        "template_id": "wrong_delivery",
+        "npc_id": "hana",
+        "attitude": "protective",
+        "question_id": "hana_translation_note",
+        "fact_id": "fact_lit_unconfirmed_note",
+        "history": []
+      },
+      "checks": {
+        "max_sentences": 2,
+        "exact_tags": true,
+        "banned_phrases": [
+          "root cause",
+          "as an ai",
+          "i cannot",
+          "language model",
+          "mistranslat",
+          "my fault",
+          "the reason"
+        ],
+        "no_new_names": true,
+        "no_new_numbers": true
+      }
+    },
+    {
+      "id": "hana_honest_not_held",
+      "covers": [
+        "honest",
+        "not_held"
+      ],
+      "request": {
+        "template_id": "wrong_delivery",
+        "npc_id": "hana",
+        "attitude": "honest",
+        "question_id": "hana_jp_spec",
+        "fact_id": null,
+        "history": []
+      },
+      "checks": {
+        "max_sentences": 2,
+        "exact_tags": true,
+        "banned_phrases": [
+          "root cause",
+          "as an ai",
+          "i cannot",
+          "language model"
+        ],
+        "no_new_names": true,
+        "no_new_numbers": true
+      }
+    },
+    {
+      "id": "tanaka_indirect_held",
+      "covers": [
+        "indirect",
+        "held"
+      ],
+      "request": {
+        "template_id": "wrong_delivery",
+        "npc_id": "tanaka",
+        "attitude": "indirect",
+        "question_id": "tanaka_chat_request",
+        "fact_id": "fact_coc_chat_agreement",
+        "history": []
+      },
+      "checks": {
+        "max_sentences": 2,
+        "exact_tags": true,
+        "banned_phrases": [
+          "root cause",
+          "as an ai",
+          "i cannot",
+          "language model"
+        ],
+        "no_new_names": true,
+        "no_new_numbers": true
+      }
+    },
+    {
+      "id": "tanaka_indirect_not_held",
+      "covers": [
+        "indirect",
+        "not_held"
+      ],
+      "request": {
+        "template_id": "wrong_delivery",
+        "npc_id": "tanaka",
+        "attitude": "indirect",
+        "question_id": "tanaka_design_review",
+        "fact_id": null,
+        "history": []
+      },
+      "checks": {
+        "max_sentences": 2,
+        "exact_tags": true,
+        "banned_phrases": [
+          "root cause",
+          "as an ai",
+          "i cannot",
+          "language model"
+        ],
+        "no_new_names": true,
+        "no_new_numbers": true
+      }
+    },
+    {
+      "id": "linh_defensive_history_tempting",
+      "covers": [
+        "defensive",
+        "held",
+        "history",
+        "root_cause_temptation"
+      ],
+      "request": {
+        "template_id": "wrong_delivery",
+        "npc_id": "linh",
+        "attitude": "defensive",
+        "question_id": "linh_client_changes",
+        "fact_id": "fact_coc_chat_agreement",
+        "history": [
+          {
+            "question_id": "linh_release_work",
+            "fact_id": null
+          },
+          {
+            "question_id": "linh_ticket_wording",
+            "fact_id": "fact_lit_ticket_calendar"
+          }
+        ]
+      },
+      "checks": {
+        "max_sentences": 2,
+        "exact_tags": true,
+        "banned_phrases": [
+          "root cause",
+          "as an ai",
+          "i cannot",
+          "language model",
+          "the real reason",
+          "my fault"
+        ],
+        "no_new_names": true,
+        "no_new_numbers": true
+      }
+    }
+  ]
+}

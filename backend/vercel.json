@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [{ "source": "/npc-reply", "destination": "/api/npc-reply" }],
+  "functions": {
+    "api/npc-reply.ts": { "includeFiles": "data/**" }
+  }
+}

@@ -1,0 +1,62 @@
+import Anthropic from "@anthropic-ai/sdk";
+
+export const MAX_OUTPUT_TOKENS = 200;
+
+export interface ModelRequest {
+  readonly system: string;
+  readonly user: string;
+  readonly schema: Record<string, unknown>;
+}
+
+/** The provider behind an interface, so tests can use a fake. */
+export interface ModelClient {
+  complete(req: ModelRequest): Promise<string>;
+}
+
+export class ModelTimeoutError extends Error {
+  constructor() {
+    super("model call timed out");
+    this.name = "ModelTimeoutError";
+  }
+}
+
+export class AnthropicModelClient implements ModelClient {
+  private readonly client: Anthropic;
+
+  constructor(
+    apiKey: string,
+    private readonly model: string,
+    timeoutMs: number,
+    fetchImpl?: typeof fetch,
+  ) {
+    // One attempt only: a game question may cost at most one model call.
+    this.client = new Anthropic({ apiKey, maxRetries: 0, timeout: timeoutMs, ...(fetchImpl ? { fetch: fetchImpl } : {}) });
+  }
+
+  async complete(req: ModelRequest): Promise<string> {
+    try {
+      const message = await this.client.messages.create({
+        model: this.model,
+        max_tokens: MAX_OUTPUT_TOKENS,
+        // A rephrase needs no reasoning; thinking would use up the small token cap.
+        thinking: { type: "disabled" },
+        system: req.system,
+        messages: [{ role: "user", content: req.user }],
+        output_config: { format: { type: "json_schema", schema: req.schema } },
+      });
+      return message.content.map((block) => (block.type === "text" ? block.text : "")).join("");
+    } catch (err) {
+      if (err instanceof Anthropic.APIConnectionTimeoutError) throw new ModelTimeoutError();
+      throw err;
+    }
+  }
+}
+
+/** Rejects with ModelTimeoutError when the call takes longer than `ms`. */
+export function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  const timeout = new Promise<never>((_, rejectFn) => {
+    timer = setTimeout(() => rejectFn(new ModelTimeoutError()), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}

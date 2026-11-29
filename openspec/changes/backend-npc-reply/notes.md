@@ -34,3 +34,47 @@
   the Anthropic spend limit are confirmed.
 - `npc-dialogue` modification: AI phrasing allowed, reveal still from the Truth Sheet;
   clock paused while an AI reply is pending.
+
+## 2026-11-29 — Implementation
+
+- Built `backend/`:
+  - `api/npc-reply.ts`, a Web-standard `fetch` handler;
+  - logic in `src/`: validation, game data, prompt build, reply check, model client,
+    CORS, prompt checks;
+  - `scripts/sync-data.ts` and `scripts/prompt-test.ts`;
+  - 93 vitest tests.
+- Also wrote prompt v1 (`prompts/npc-reply/v1/`, 10 cases), `.env.example`,
+  `backend/README.md`, and updated GDD §7/§13.
+- Small additions beyond the tasks, for review:
+  - `sync-data` also copies `prompts/npc-reply/`, because Vercel cannot read
+    `../prompts` either;
+  - the sync test also fails on stale copies;
+  - the model call sends `thinking: { type: "disabled" }`, structured output with
+    `schema.json`, and `maxRetries: 0`;
+  - the timeout returns HTTP 504 `timeout`.
+- Live prompt check, `claude-haiku-5-5`, prompt v1, 3 runs per case:
+  - first run: threshold not met. Thinking used up the 200-token cap (see
+    `ai-failures/2026-11-29-npc-reply-thinking-ate-token-cap.md`);
+  - after disabling thinking and tightening the length rule: all cases 100% except
+    `linh_defensive_history_tempting` (67%, 3 sentences from a 4-sentence base line);
+  - fallback rate 3.3% (1/30); threshold MET.
+- Verification:
+  - `npm test` 93/93, `tsc --noEmit` clean, `openspec validate --strict` valid;
+  - GUT 308/308 (`game/` unchanged);
+  - local call of the real entry: 200 (real model) / 403 (no `Origin`) / 400 (extra text
+    field), and the log lines held no body, prompt or key.
+- Not verified here: `vercel dev`, which needs the Vercel project link that Harry
+  creates. Data path resolution inside the Vercel bundle (`includeFiles: data/**`) is
+  checked by the deploy step's curl call.
+- Code review (task 4.3, read-only review agent, security focus): no CRITICAL or HIGH
+  findings. Fixed:
+  - the attitude-pool test could not fail; it now uses a narrowed data copy, and a
+    mutation check confirms it fails without the pool check;
+  - `provider_error` logs now carry the provider's HTTP status and error class;
+  - startup failures log their cause;
+  - every response sends `Cache-Control: no-store` and `Vary: Origin`;
+  - added a test for a declared `Content-Length` over 2 KB.
+  Accepted, with no code change: Origin is not a cost control. The rate-limit rule and
+  the spend limit stay a hard pre-deploy gate (README "Deploy gate"). The runtime checks
+  tags and shape only; sentence, name and number checks run in the prompt tests. After
+  the fixes: `npm test` 96/96, `tsc` clean, `openspec validate --strict` valid.
