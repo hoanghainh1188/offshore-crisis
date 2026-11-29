@@ -35,3 +35,9 @@
 - Pass: kanji labels draw; real key presses type; Tab moves between sections; the counter updates; copy and paste inside the form work; Submit nothing opens the dialog with Cancel focused and Enter cancels; Submit report shows "You handed in your report."; the console shows only `[report] submitted` and no report text.
 - Not verified: **pasting text copied outside the game**. The pane denies page clipboard access, so Godot logs `Setting OS clipboard is only possible from an input callback` on copy, and outside text cannot be put on the clipboard. **Firefox not checked.** Antigravity QA: please check paste from another app in Chrome and Firefox. If it fails, the form works with typing only (design risk), and we log it in `playtest/`.
 - The pane's synthetic text insertion (no key events) does not reach Godot web. Real keyboards send key events, so this is expected; IME input stays out of scope.
+
+## Devlog — 2026-11-29 (archive)
+
+- Antigravity QA passed: 425/425 GUT, all 32 scenarios, no bugs (`playtest/qa-report-form.md`).
+- Synced: new main spec `incident-report` (10 requirements); `run-flow` "Time up" now opens the report form.
+- Still open: paste from another app on Chrome/Firefox web builds was not checked by hand (typing-only fallback is an accepted risk).
