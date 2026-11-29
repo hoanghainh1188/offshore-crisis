@@ -20,7 +20,8 @@
 - A small, typed stored result that the grader change can read without touching the form.
 
 **Non-Goals:**
-- No grader request, no draft saving, no clue board on the form, no language check.
+- No grader request, no draft saving, no interactive clue board on the form (only the
+  read-only list of D8), no language check.
 - No change to the clock, the office panels or the AI client.
 
 ## Decisions
@@ -99,11 +100,48 @@ coverage test. If any of 事 象 原 因 対 策 再 発 防 止 is missing, reb
 steps in `fonts/README.md` (no license change: same OFL font). The UI scripts use no
 other non-ASCII characters.
 
+### D8. Read-only clue list beside the sections
+
+- `report_clue_list.gd` (`ReportClueList`, pure, `RefCounted`):
+  `entries(revealed, board, sheet, template) -> Array[Entry]` where `Entry` has `text`,
+  `source` and `pinned`. Pinned ids come first in `ClueBoardState.pinned_ids()` order (only
+  if revealed), then the rest of `revealed_fact_ids` in reveal order. Text and source come
+  from `ClueCard.from_fact()`, so the list can never drift from the clue cards. Unit-tested
+  without UI.
+- UI: a `ScrollContainer` on the right of the form with one non-focusable `Label` (word
+  wrap on) per entry, "Pinned" as a small coloured tag. `focus_mode = FOCUS_NONE` on the
+  scroll container and labels and `mouse_filter` so clicks do nothing but scroll; the
+  wheel still scrolls. Text is not selectable, so nothing is copied into a section by
+  accident (copying by hand is not a goal of this change).
+- Layout at 640×360: header row, then a two-column `HBoxContainer`: sections column
+  (~62% width, four sections with fixed-height `TextEdit`s, the buttons under them) and the
+  clue column (~38%). If the four sections do not fit at minimum height, the sections
+  column scrolls as a whole but the buttons stay pinned at the bottom. Checked by a test
+  that reveals every template fact and by a screenshot at 640×360 (task 3.3).
+- The form reads `GameState` once when it opens; reveals cannot happen after time up.
+
+Alternative: open the full clue board over the form with its own key. Rejected for this
+change: the board is interactive (pin/link/drag), would need its own focus rules on the
+form, and Harry asked for a read-only list.
+
 ## Risks / Trade-offs
 
 - [Player types Japanese in the sections; the subset font may not have those kanji on
   web] → The form asks for English. Rare missing glyphs are acceptable for this change;
   note it in the change notes for the grader change to revisit.
+- [Player types Vietnamese with diacritics (ă, ơ, ư, ạ, ế, …); Noto Sans JP has Latin-1
+  but not Latin Extended Additional, so many of these show as boxes on web. Vietnamese
+  players are a main audience] → Same answer as Japanese: the form asks for English, so
+  this is accepted for this change. Logged in `notes.md` as a candidate follow-up (add a
+  Latin Extended font as a fallback).
+- [Paste on web: browsers read the clipboard asynchronously and may ask for permission,
+  so Ctrl+V / Cmd+V into a `TextEdit` may do nothing in the web build] → Task 5.1 checks
+  paste by hand in Chrome and Firefox. If it does not work, this change ships with typing
+  only (the form still works; the limit and counter are still tested with paste in GUT)
+  and the gap is logged in `notes.md` and `playtest/` for a follow-up. No JavaScript
+  bridge is added in this change.
+- [Two-column layout is tight at 640×360] → Fixed-height sections, a scrolling clue
+  column, and a layout test with every template fact revealed.
 - [Cutting text in `text_changed` can move the caret or break an IME composition] → Only
   cut when over the limit; test typing and pasting at the limit; check once in the web
   build by hand.

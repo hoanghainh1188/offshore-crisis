@@ -31,6 +31,40 @@ SHALL ask for the report in English. All four sections SHALL start empty.
 - **WHEN** the report form opens
 - **THEN** the 事象 section has keyboard focus, so the player can type without the mouse
 
+### Requirement: Report form lists the revealed clues
+Beside the sections, the report form SHALL list every fact revealed this run, each with
+the same text and source label as its clue card. Pinned clues SHALL come first in pin
+order and be marked "Pinned"; the other revealed clues SHALL follow in reveal order.
+Unrevealed facts SHALL NOT be listed. The list SHALL be read-only.
+
+#### Scenario: Revealed clues are listed
+- **WHEN** the run revealed three facts and the report form opens
+- **THEN** the list shows those three facts, each with its clue-card text and source label,
+  and no other fact
+
+#### Scenario: Pinned clues come first
+- **WHEN** the run revealed facts A, B and C in that order, and only C was pinned
+- **THEN** the list shows C marked "Pinned" first, then A and B in that order, unmarked
+
+#### Scenario: No clues revealed
+- **WHEN** the run revealed no facts and the report form opens
+- **THEN** the list shows the line "You found no clues today." and no clue entries
+
+#### Scenario: List is not editable
+- **WHEN** the player clicks, drags or types on a clue in the list
+- **THEN** the clue's text and order do not change, nothing is pinned, unpinned or linked,
+  and no clue text is copied into a section
+
+#### Scenario: List does not take focus on open
+- **WHEN** the report form opens with revealed clues
+- **THEN** the 事象 section has keyboard focus, and Tab from 再発防止 goes to Submit report
+  without stopping on the list
+
+#### Scenario: Long list fits the screen
+- **WHEN** every fact of the case template is revealed and the screen is 640×360
+- **THEN** the list scrolls inside its own area, every clue can be scrolled into view, and
+  the four sections and both buttons stay fully on screen
+
 ### Requirement: Sections accept multi-line free text
 Each section SHALL accept typed and pasted text, including line breaks. The Tab key SHALL
 move focus to the next control instead of inserting a tab character.
