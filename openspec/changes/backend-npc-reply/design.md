@@ -2,140 +2,170 @@
 
 ## Context
 
-- `GameState.ask_question()` is synchronous today: `DialogueRules.answer()` picks the
-  pre-written line and the fact to reveal, then the fact is revealed and the clock advanced.
-  `DialoguePanel._ask()` shows the text right away.
-- `RunClock` already supports named pause reasons (`pause(&"x")` / `resume(&"x")`), and
-  `advance_minutes()` works while paused.
-- `backend/` holds only a README. `prompts/` is empty. The only autoload is `GameState`;
-  AGENTS.md §10 allows `AIClient`.
-- The game ships as a web build on itch.io, so HTTP goes through the browser (CORS applies)
-  and the build itself is public — nothing in it may be secret.
-- The repo is public, so the endpoint URL is effectively public too.
+- The game's dialogue data is public and static:
+  - `game/dialogue/dialogue_offline.json` holds each NPC's questions, the question's fact,
+    and "holds" / "does not hold" lines per attitude;
+  - `game/case/templates/*.json` holds NPC names, roles, attitude pools and fact texts.
+- `DialogueRules` already decides on the game side whether an NPC holds a question's fact.
+  The `game-ai-client` change will send that decision as `fact_id`.
+- `backend/` holds only a README. `prompts/` is empty. `.gitignore` already ignores
+  `node_modules/` and `.env`.
+- The repo is public, so the endpoint URL is effectively public. A script can fake any
+  header, so origin checks only stop browsers.
+- The game ships as a web build on itch.io, so its requests go through the browser and
+  always carry an `Origin` header.
 
 ## Goals / Non-Goals
 
 **Goals:**
-- Keep `DialogueRules` the single source of "holds / reveals". The AI only rewrites text.
-- Keep the offline path byte-for-byte the same when no backend URL is set (all existing
-  GUT tests stay green without edits, except where they assert synchronous internals).
-- Make every AI branch testable headless with a fake transport — no network in GUT.
+- The endpoint can only rephrase lines that exist in the game: no client text reaches the
+  model.
+- The model's output is checked strictly enough that the game can show it or fall back,
+  with no partial trust.
+- Every branch is testable offline with a fake model.
 
 **Non-Goals:**
-- Streaming, retries, response caching across runs, or a server-side session store.
-- Hard abuse protection (accounts, tokens). We rely on origin checks, size caps, token
-  caps and a Vercel Firewall rate-limit rule set up by hand.
+- Anything in `game/`. That is `game-ai-client`.
+- Strong abuse protection (accounts, signed tokens, persistent rate limits). We rely on
+  the id contract, size and token caps, the origin rule, and a Vercel Firewall rate-limit
+  rule plus a provider spend limit set up by Harry.
 
 ## Decisions
 
-### D1. The game decides the reveal; the AI tag must agree or we fall back
-The game computes the expected reveal with `DialogueRules.answer()` before calling the AI.
-The slice sent to the AI is exactly that one fact (or empty). After filtering the tags to
-the slice, the reply is used only if the kept tags equal the expected reveal.
-- Why: pillar 2 ("the game owns the truth") and the `npc-dialogue` reachability guarantee
-  (every chain fact reachable for seeds 1–300) must not depend on the model. If the model
-  "forgets" to reveal, showing its line while revealing the fact would make the clue
-  appear from a line that does not say it; showing its line without revealing would break
-  reachability. Falling back to the pre-written line keeps text and reveal in sync.
-- Alternative: trust the model's tags (filtered to all facts the NPC holds). Rejected —
-  lets the AI reveal facts early, skipping the unlock design, and breaks determinism.
-- Alternative: send all facts the NPC holds for richer answers. Rejected for now — the
-  line could mention a second fact in text that the game never reveals.
+### D1. Ids in, text looked up on the server
+Request: `{ template_id, npc_id, attitude, question_id, fact_id | null, history }`, with
+`history: [{ question_id, fact_id | null }]` (max 3). The schema is a strict zod object:
+extra fields are rejected. The backend resolves every id against `backend/data/` and
+checks that they fit together:
+- the NPC is in the template;
+- the attitude is in the NPC's pool;
+- the question belongs to the NPC;
+- `fact_id` is `null` or equals the question's `fact`.
+- Why: a public URL that takes free text is a free LLM proxy and a prompt-injection
+  surface. With ids only, the worst a script can do is ask for rephrasings of lines
+  already in the public repo, within the rate limit.
+- History as ids: the prompt gets each earlier question's text and its pre-written line.
+  The game may have shown an AI phrasing instead; that small mismatch is accepted. It
+  keeps the request free of text and still gives the model context to avoid repeating
+  itself.
+  - Alternative: send the shown lines, capped by characters. Rejected because it brings
+    free text back.
+- Trust: the backend cannot check that the NPC really holds `fact_id` this run, because
+  the Truth Sheet is per run and lives in the game. That is fine: all fact texts are public
+  data, and the game validates the reply against its own expected reveal anyway.
 
-### D2. Asking becomes a two-step flow in `GameState`
-Split `ask_question()` into `begin_ask(npc_id, question) -> PendingAsk` and
-`finish_ask(pending, shown_line)`. `begin_ask` computes the pre-written answer and the
-expected reveal and marks nothing yet. `finish_ask` stores the shown line, marks the
-question asked, reveals, then advances the clock (same order as today: reveal first so a
-day-ending question still counts). The old `ask_question()` stays as a thin synchronous
-wrapper (`begin` + `finish` with the pre-written line) so existing tests and the offline
-path keep working.
-- Alternative: make `ask_question()` itself `await`. Rejected — every caller and test
-  would turn into a coroutine.
+### D2. The model rephrases `base_line`
+`base_line` is `holds[attitude]` when `fact_id` is set, else `not_held[attitude]`, taken
+straight from the dialogue data. The system prompt says:
+- rephrase `base_line` only;
+- keep the attitude;
+- at most 2 sentences;
+- no new holders, people, dates or numbers;
+- never name the root cause;
+- answer in JSON.
+- Why: the curated lines were written so honest NPCs never mislead (PR #23 review). The
+  prompt keeps that guarantee and only varies the wording.
+- The prompt never contains variant descriptions or other facts. `buildPrompt()` is a
+  pure function, so a test can assert this over every NPC and question in the data.
 
-### D3. `AIClient` autoload owns transport, budget and timeout
-`AIClient.request_npc_reply(request: Dictionary) -> AIResult` (awaitable; emits a
-`finished` signal internally). It:
-1. Returns `fallback(reason="offline")` at once when `backend_url` is empty.
-2. Returns `fallback("over_budget")` when `calls_used >= call_budget`; else increments.
-3. Pauses the clock with `&"ai_wait"`, sends via an `HTTPRequest` child with
-   `timeout = request_timeout_seconds`, and always resumes `&"ai_wait"` in one exit path.
-4. Parses JSON, checks the envelope, and hands the reply to `NpcReplyValidator`.
-A `transport` property (default: the real `HTTPRequest` sender) lets GUT inject a fake
-that returns canned status/body after a chosen delay. `reset_run()` on `GameState` also
-resets `AIClient.calls_used`.
-- Why an autoload: budget is per run and must survive screen swaps, like `GameState`.
+### D3. Strict reply check, `tone` dropped
+The output schema is `{ line: string (1–300 chars), revealed_fact_ids: string[] }`.
+`revealed_fact_ids` must equal the expected reveal exactly; otherwise the backend returns
+502 `bad_model_output`.
+- Why: if the model tags a fact it was not given, or misses the held one, its text cannot
+  be trusted. The review asked for "fall back whenever any id is dropped". Enforcing it
+  here keeps one simple rule, and the game will check again (defence in depth).
+- `tone` is removed: nothing in the game reads it.
 
-### D4. Validation lives in a pure class
-`NpcReplyValidator.check(reply: Dictionary, slice_ids: Array[StringName],
-expected: StringName) -> String` returns `""` for OK or a reason code (`empty_line`,
-`line_too_long`, `bad_shape`, `reveal_mismatch`). Pure, so every branch is unit-tested.
-The backend does the same filtering (defence in depth), but the game never trusts it.
+### D4. Data copy with a sync check
+`npm run sync-data` (`backend/scripts/sync-data.ts`) copies
+`game/dialogue/dialogue_offline.json` and `game/case/templates/*.json` into
+`backend/data/`. A vitest test reads both sides and fails with the file name when the
+bytes differ or a template is missing.
+- Why: Vercel deploys from `backend/` as root, so the function cannot read `../game` at
+  runtime. A committed copy plus a failing test is simple and visible in review.
+- Alternative: build-time copy on Vercel. Rejected: needs the Vercel project root set to
+  the repo, which is more setup for Harry and harder to test locally.
 
-### D5. Panel waiting state and cancel
-`DialoguePanel._ask()` becomes async: it shows a waiting indicator ("…") in the answer
-label, sets a `_pending` flag that makes question buttons no-ops, then awaits the result.
-On close while pending it calls `AIClient.cancel()` (which resumes `ai_wait` and makes the
-late reply a no-op via a request id) and finishes the ask with the pre-written line. A
-stale result (request id does not match, or run was reset) is dropped.
+### D5. Origin required
+`OPTIONS` from an allowed origin gets CORS headers. `POST` needs an `Origin` header that
+is in `ALLOWED_ORIGINS`; a missing or unlisted origin gets 403 with no model call.
+- Why: the web build always sends `Origin`. Requiring it blocks casual curl use. It is not
+  real security (scripts can fake it), which is why D1 exists.
+- Local testing with curl must pass `-H "Origin: http://localhost:8060"`. The README says
+  so.
 
-### D6. Data file for AI settings
-`game/ai/ai_tuning.tres` (`AITuning` Resource): `backend_url` (shipped empty → offline),
-`call_budget = 40`, `request_timeout_seconds = 8.0`, `history_pairs = 3`. Setting the real
-URL is a data change done when the backend is deployed (tuning-log entry). Not a secret:
-the URL is public by nature.
-- Alternative: project setting or export preset. Rejected — AGENTS.md forbids changing
-  those outside a change that asks for it, and data files are the project's tuning path.
-
-### D7. Backend shape
-- Vercel Function `backend/api/npc-reply.ts`, with a `vercel.json` rewrite so the public
-  path is `/npc-reply`. Logic in `backend/src/` (`validate-request.ts`, `call-model.ts`,
-  `filter-reply.ts`, `cors.ts`), so tests import plain functions.
-- `zod` schemas for request and model output. `@anthropic-ai/sdk` with model from
-  `NPC_MODEL` (default `claude-haiku-5-5`, the cheapest current model; switch only if prompt
-  tests fail). Provider is behind a `ModelClient` interface so tests use a fake.
-- Response envelope `{ ok, reply | error }` (project rule: consistent API envelope).
+### D6. Backend shape
+- Vercel Function `backend/api/npc-reply.ts`. A `vercel.json` rewrite makes the public
+  path `/npc-reply`.
+- Logic in `backend/src/`, so tests import plain functions:
+  - `validate-request.ts`: zod schema, size cap, id resolution;
+  - `game-data.ts`: loads `data/`, lookups;
+  - `build-prompt.ts`;
+  - `model-client.ts`: interface plus Anthropic implementation;
+  - `check-reply.ts`;
+  - `cors.ts`.
+- Model from `NPC_MODEL`, default `claude-haiku-5-5`, the cheapest current model. Switch
+  only if the prompt tests fail.
+- `max_tokens` 200, timeout `MODEL_TIMEOUT_MS` (default 7000, below the game's planned
+  8 s), no retry.
 - Env vars: `ANTHROPIC_API_KEY`, `NPC_MODEL`, `NPC_PROMPT_VERSION` (default `v1`),
-  `ALLOWED_ORIGINS` (comma list, e.g. the itch.io HTML5 host and `http://localhost:8060`),
-  `MODEL_TIMEOUT_MS` (default 7000, below the game's 8 s).
-- Logs: one line per request — status code, error code, duration ms. No prompt, no key.
+  `ALLOWED_ORIGINS` (comma list), `MODEL_TIMEOUT_MS`.
+- Logs: one line per request with status, error code and duration ms. No prompt, no key,
+  no body.
 
-### D8. Prompt files and tests
-`prompts/npc-reply/v1/system.md` holds the hard rules (GDD §7: slice only, never name the
-root cause, stay in attitude, ≤ 2 sentences, JSON only). `schema.json` is the output
-shape. `tests/cases.json` holds ≥ 8 cases: input + checks (`max_sentences`,
-`reveals_subset_of_slice`, `must_reveal`, `banned_phrases`). Offline: vitest checks the
-files parse and each case's checks only reference its own slice. Live: `npm run
-prompt-test` (needs a local `backend/.env`) sends each case once and prints pass/fail.
-Prompt results go into the change notes; model mistakes go into `ai-failures/`.
+### D7. Prompt files and tests
+`prompts/npc-reply/v1/` holds:
+- `system.md` with the D2 rules;
+- `schema.json` with the output shape;
+- `tests/cases.json` with at least 8 cases written as id requests;
+- `tests/config.json` with `runs_per_case: 3` and `min_case_pass_rate: 0.67` (each case
+  passes when at least 2 of its 3 runs pass).
+
+Checks per case:
+- `max_sentences`, `exact_tags`, `banned_phrases`;
+- `no_new_names`: NPC names from the template not present in `base_line` or the fact
+  text;
+- `no_new_numbers`: digit runs not present in `base_line` or the fact text.
+
+The checks are plain functions in `backend/src/prompt-checks.ts`. They are unit-tested
+offline and reused by the live script.
+
+- Offline (`npm test`): cases parse, ids exist, and every check function has its own unit
+  tests.
+- Live (`npm run prompt-test`, needs a local `backend/.env`): each case runs 3 times. The
+  script prints a line per run and a summary with the per-case pass rate, the overall
+  fallback rate (runs that would produce `bad_model_output` or fail a check), and whether
+  the threshold is met.
+- Results go into the change notes; model mistakes go into `ai-failures/`.
 
 ## Risks / Trade-offs
 
-- [Public endpoint can be abused and run up cost] → origin allowlist, 8 KB body cap,
-  200-token output cap, one attempt per request, game-side budget, plus a Vercel Firewall
-  rate-limit rule and a provider spend limit set by Harry (task 7.x). Origin checks only
-  stop browsers; a script can fake headers — accepted for a portfolio MVP.
-- [Model leaks the root cause in text] → the request never contains the root cause; the
-  slice holds at most one fact; prompt tests include a tempting question.
-- [Frequent fallbacks make the AI feel pointless] → log reasons; track the fallback rate
-  in the live prompt check and the playtest notes before tuning.
-- [Waiting feels slow on web] → clock pauses (no penalty), 8 s cap, waiting indicator.
-- [Async panel code breaks existing tests] → keep synchronous `ask_question()` wrapper and
-  an empty shipped `backend_url`, so the offline path is the default in every test.
-- [Cold starts on Vercel] → covered by the timeout + fallback; no warm-up needed for MVP.
+- [Public endpoint still costs money per call] Mitigations:
+  - the id contract and the 2 KB body cap;
+  - the 200-token cap and one attempt per request;
+  - a Vercel Firewall rate-limit rule and an Anthropic spend limit, which must be
+    confirmed before the game gets a URL. Harry must also check that the Vercel plan
+    supports the rule.
+- [Model adds facts in text] → rephrase-only prompt, "no new information" checks, the
+  exact-tag rule. The game falls back on any failure.
+- [Data copy drift] → the sync test fails `npm test`. There is no CI yet, so task 4.1
+  runs it as part of verification.
+- [History mismatch: pre-written vs shown AI line] → accepted (see D1). Revisit in
+  `game-ai-client` if playtests show repetition.
+- [Cold starts on Vercel] → covered later by the game's timeout and fallback.
 
 ## Migration Plan
 
-1. Merge with `backend_url` empty: the shipped game behaves exactly as today.
-2. Harry creates the Vercel project from `backend/`, sets env vars, adds the rate-limit
-   rule, and deploys.
-3. Run `npm run prompt-test` against the deployed model; record results.
-4. Set `backend_url` in `ai_tuning.tres` (tuning-log entry), export web, playtest.
-Rollback: clear `backend_url` (data change) — the game is offline again with no code
-change.
+1. Merge with no game changes. `main` behaves exactly as today.
+2. Harry creates the Vercel project from `backend/`, sets the env vars, adds the
+   rate-limit rule and the spend limit, and deploys.
+3. Run `npm run prompt-test` and record the results.
+4. Propose `game-ai-client`. The game gets a `backend_url` only after step 2 is confirmed.
+
+Rollback: delete or pause the Vercel project. Nothing in the game depends on it yet.
 
 ## Open Questions
 
-- Which exact itch.io origin the HTML5 build is served from (needed for
-  `ALLOWED_ORIGINS`); known only after the first upload.
-- Whether the waiting indicator needs a short animation; tune in playtest.
+- Which exact itch.io origin the HTML5 build is served from. It is needed for
+  `ALLOWED_ORIGINS` and known only after the first upload.
