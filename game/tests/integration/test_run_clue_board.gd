@@ -62,9 +62,9 @@ func test_clock_keeps_running_with_board_open() -> void:
 	assert_almost_eq(before - GameState.clock.remaining_seconds, elapsed, 0.25)
 
 
-func test_time_up_with_board_open_shows_meeting() -> void:
+func test_time_up_with_board_open_shows_report_form() -> void:
 	await _start(0.5)
 	await _press(KEY_C)
-	await wait_until(func() -> bool: return _run.current_screen.name == &"MeetingPlaceholder", 3.0)
-	assert_eq(_run.current_screen.name, &"MeetingPlaceholder")
+	await wait_until(func() -> bool: return _run.current_screen is ReportForm, 3.0)
+	assert_is(_run.current_screen, ReportForm)
 	assert_null(_board(), "board is gone")

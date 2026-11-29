@@ -22,3 +22,16 @@
   kanji and Vietnamese diacritics outside the font subset may show as boxes on web; the
   grader prompt should still accept such text. A Latin Extended fallback font is a
   candidate follow-up.
+
+## Devlog — 2026-11-29 (implementation)
+
+- Added `game/report/` (`ReportFormData` + JSON, `IncidentReport`, `ReportClueList`, `ReportLog`, `ReportForm` scene) and `MeetingPlaceholder.show_choice`. `Run` now goes time up → form → `GameState.set_report` → meeting.
+- Rebuilt the JP subset font (事象 原因 対策 再発防止 were missing; `tools/subset_jp_font.py` now also scans `game/report/*.json`). The form uses `artifacts/viewer_theme.tres`, like the viewer and dialogue panel, because the web build showed the kanji as boxes without it.
+- Code review fixes: the limit now cuts only the inserted span (paste mid-text or over a selection keeps existing text), a modifier key alone does not arm typing, and a broken data file still allows Submit nothing. Known: hitting the limit clears that section's undo history.
+- GUT: 425/425 pass. Layout test and screenshot at 640×360 with the longest facts: `report_form_640x360.png`.
+
+### Web check (task 5.1, Chromium in the Claude desktop browser pane, short local clock)
+
+- Pass: kanji labels draw; real key presses type; Tab moves between sections; the counter updates; copy and paste inside the form work; Submit nothing opens the dialog with Cancel focused and Enter cancels; Submit report shows "You handed in your report."; the console shows only `[report] submitted` and no report text.
+- Not verified: **pasting text copied outside the game**. The pane denies page clipboard access, so Godot logs `Setting OS clipboard is only possible from an input callback` on copy, and outside text cannot be put on the clipboard. **Firefox not checked.** Antigravity QA: please check paste from another app in Chrome and Firefox. If it fails, the form works with typing only (design risk), and we log it in `playtest/`.
+- The pane's synthetic text insertion (no key events) does not reach Godot web. Real keyboards send key events, so this is expected; IME input stays out of scope.

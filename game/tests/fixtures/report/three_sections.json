@@ -1,0 +1,9 @@
+{
+	"instruction": "Write in English.",
+	"max_chars_per_section": 600,
+	"sections": [
+		{ "id": "what_happened", "term": "事象", "meaning": "What happened" },
+		{ "id": "root_cause", "term": "原因", "meaning": "Root cause" },
+		{ "id": "immediate_fix", "term": "対策", "meaning": "Immediate fix" }
+	]
+}

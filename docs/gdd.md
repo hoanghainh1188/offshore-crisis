@@ -170,7 +170,13 @@ Reading an artifact can unlock a new question for an NPC (for example, "Why was 
 3. **対策 — Immediate fix**
 4. **再発防止 — Prevention**
 
-Limit: about 600 characters per section.
+- Limit: up to 600 characters per section (hard limit with a live counter, tunable in
+  `game/report/report_form.json`).
+- No countdown: the player takes as long as they need.
+- While writing, the player sees a read-only list of the clues they revealed, pinned clues
+  first. They write from their investigation, not from memory.
+- **Submit report** needs text in at least one section. **Submit nothing** asks to confirm
+  and counts as "no report submitted" (Escalation ending). One choice per run.
 
 ### Grader
 

@@ -22,6 +22,9 @@ var dialogue_tuning: DialogueTuning = preload("res://dialogue/dialogue_tuning.tr
 var ai_config: AIConfig = preload("res://ai/ai_config.tres")
 ## NPC reply requests sent this run, whatever their result (specs/npc-ai-reply).
 var ai_calls_used: int = 0
+## The run's report choice; null until the player submits a report or nothing
+## (specs/incident-report).
+var report: IncidentReport = null
 
 var _template: CaseTemplate = null
 ## The line shown the first time each question was asked this run, AI or pre-written.
@@ -56,6 +59,7 @@ func reset_run() -> void:
 	revealed_fact_ids = []
 	asked_question_ids = []
 	clue_board = ClueBoardState.new()
+	report = null
 	_clear_ask_state()
 
 
@@ -65,6 +69,7 @@ func start_case(seed_value: int) -> void:
 	revealed_fact_ids = []
 	asked_question_ids = []
 	clue_board = ClueBoardState.new()
+	report = null
 	_clear_ask_state()
 	print(CaseLog.format(seed_value))
 
@@ -131,6 +136,20 @@ func finish_ask(pending: PendingAsk, shown_text: String) -> void:
 ## The line shown the first time this question was asked this run, or "".
 func shown_line(question_id: StringName) -> String:
 	return _shown_lines.get(question_id, "")
+
+
+## Stores the run's report choice once and logs it without its text. Returns false, and
+## changes nothing, when a choice was already made this run.
+func set_report(choice: IncidentReport) -> bool:
+	if choice == null or report != null:
+		return false
+	report = choice
+	print(ReportLog.format(choice))
+	return true
+
+
+func has_report_choice() -> bool:
+	return report != null
 
 
 ## True when a new ask may send an NPC reply request (specs/npc-ai-reply).

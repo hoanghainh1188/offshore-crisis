@@ -1,0 +1,155 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://report/report_form.gd" id="1_form"]
+[ext_resource type="Theme" path="res://artifacts/viewer_theme.tres" id="2_theme"]
+
+[sub_resource type="StyleBoxFlat" id="Style_Clues"]
+bg_color = Color(0.17, 0.17, 0.2, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.34, 0.4, 1)
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+
+[node name="ReportForm" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_form")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.12, 0.12, 0.14, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="Column" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Header" type="HBoxContainer" parent="Margin/Column"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TimeLabel" type="Label" parent="Margin/Column/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.55, 0.3, 1)
+theme_override_font_sizes/font_size = 16
+text = "17:00"
+
+[node name="HeaderText" type="VBoxContainer" parent="Margin/Column/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="HeaderLabel" type="Label" parent="Margin/Column/Header/HeaderText"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.83, 0.76, 1)
+theme_override_font_sizes/font_size = 10
+text = "The meeting with the client is starting. Your report is due."
+
+[node name="InstructionLabel" type="Label" parent="Margin/Column/Header/HeaderText"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.56, 0.6, 1)
+theme_override_font_sizes/font_size = 8
+
+[node name="Body" type="HBoxContainer" parent="Margin/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="Left" type="VBoxContainer" parent="Margin/Column/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.6
+theme_override_constants/separation = 4
+
+[node name="SectionsScroll" type="ScrollContainer" parent="Margin/Column/Body/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Sections" type="VBoxContainer" parent="Margin/Column/Body/Left/SectionsScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Margin/Column/Body/Left"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="SubmitNothingButton" type="Button" parent="Margin/Column/Body/Left/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "Submit nothing"
+
+[node name="SubmitButton" type="Button" parent="Margin/Column/Body/Left/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "Submit report"
+
+[node name="CluePanel" type="PanelContainer" parent="Margin/Column/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_styles/panel = SubResource("Style_Clues")
+
+[node name="ClueColumn" type="VBoxContainer" parent="Margin/Column/Body/CluePanel"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="ClueTitle" type="Label" parent="Margin/Column/Body/CluePanel/ClueColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.83, 0.76, 1)
+theme_override_font_sizes/font_size = 10
+text = "Your clues"
+
+[node name="ClueScroll" type="ScrollContainer" parent="Margin/Column/Body/CluePanel/ClueColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+focus_mode = 0
+follow_focus = false
+horizontal_scroll_mode = 0
+
+[node name="ClueList" type="VBoxContainer" parent="Margin/Column/Body/CluePanel/ClueColumn/ClueScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_constants/separation = 6
+
+[node name="ConfirmDialog" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "Submit nothing?"
+size = Vector2i(300, 110)
+ok_button_text = "Go in with no report"

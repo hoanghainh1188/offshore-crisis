@@ -1,11 +1,12 @@
 class_name Run
 extends Node
-## Main scene. Runs one case as a sequence of screens: briefing -> office -> meeting
-## (specs/run-flow). Swaps child screens instead of change_scene_to_file() so the whole
+## Main scene. Runs one case as a sequence of screens: briefing -> office -> report form ->
+## meeting (specs/run-flow, specs/incident-report). Swaps child screens instead of change_scene_to_file() so the whole
 ## flow also works inside GUT.
 
 const BRIEFING_SCENE: PackedScene = preload("res://run/briefing/briefing_screen.tscn")
 const OFFICE_SCENE: PackedScene = preload("res://office/office_room.tscn")
+const REPORT_SCENE: PackedScene = preload("res://report/report_form.tscn")
 const MEETING_SCENE: PackedScene = preload("res://run/meeting/meeting_placeholder.tscn")
 
 @export var tuning: RunTuning = preload("res://run/run_tuning.tres")
@@ -43,11 +44,26 @@ func next_case_seed() -> int:
 func _on_time_up() -> void:
 	# Deferred: time_up fires from GameState._process; swap outside that call. Instantiate
 	# inside the deferred call so nothing leaks if Run is freed first.
-	_show_meeting.call_deferred()
+	_show_report_form.call_deferred()
 
 
-func _show_meeting() -> void:
-	_show(MEETING_SCENE.instantiate())
+func _show_report_form() -> void:
+	var form: ReportForm = REPORT_SCENE.instantiate() as ReportForm
+	form.report_chosen.connect(_on_report_chosen, CONNECT_ONE_SHOT)
+	_show(form)
+
+
+func _on_report_chosen(report: IncidentReport) -> void:
+	if not GameState.set_report(report):
+		return
+	# Deferred: the form emits from its own button handler; free it outside that call.
+	_show_meeting.call_deferred(report)
+
+
+func _show_meeting(report: IncidentReport) -> void:
+	var meeting: MeetingPlaceholder = MEETING_SCENE.instantiate() as MeetingPlaceholder
+	_show(meeting)
+	meeting.show_choice(report)
 
 
 func _show(screen: Node) -> void:
