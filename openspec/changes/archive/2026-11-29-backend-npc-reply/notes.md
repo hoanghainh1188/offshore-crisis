@@ -94,3 +94,9 @@
 
 - Re-run after the fixes: GUT 308/308, `npm test` 100/100, `tsc` clean; live prompt check
   (claude-haiku-5-5, 3 runs × 10 cases) all cases 100%, fallback rate 0.0% (0/30).
+
+## Devlog — 2026-11-29 (QA and archive)
+
+- Antigravity QA, round 1 (`playtest/qa-backend-npc-reply.md`): 30/31 scenarios PASS, no bugs.
+- Live prompt check was not run by QA (no local key); covered by the 0/30 fallback run above.
+- Synced `ai-backend` into `openspec/specs/` and archived. Round 2 (curl on Vercel) after deploy.
