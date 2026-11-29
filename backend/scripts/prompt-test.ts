@@ -3,7 +3,7 @@
 // backend/.env (never committed). Exit code 1 when the threshold is not met.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { buildPrompt } from "../src/build-prompt.js";
+import { buildPrompt, checkContext } from "../src/build-prompt.js";
 import { checkReply } from "../src/check-reply.js";
 import { readConfig } from "../src/config.js";
 import { loadGameData } from "../src/game-data.js";
@@ -44,15 +44,20 @@ async function runOnce(c: PromptCase, req: ResolvedRequest): Promise<{ reason: s
   } catch (err) {
     return { reason: `provider: ${err instanceof Error ? err.name : "error"}`, line: "" };
   }
-  const reply = checkReply(output, req.expectedReveal);
-  if (!reply) return { reason: "bad_model_output", line: output.slice(0, 200) };
-  const failed = runChecks(c.checks, reply, {
-    baseLine: built.baseLine,
-    factText: req.turn.fact?.text ?? null,
-    expectedReveal: req.expectedReveal,
-    names: [...req.template.npcs.values()].map((n) => n.name),
-  }).filter((r) => !r.pass);
-  return { reason: failed.length ? failed.map((f) => `${f.check} (${f.detail})`).join("; ") : null, line: reply.line };
+  const ctx = checkContext(req);
+  // Case checks first, so a failure names the check; then the endpoint's own check.
+  let parsed: { line: string; revealed_fact_ids: string[] } | null = null;
+  try {
+    parsed = JSON.parse(output) as { line: string; revealed_fact_ids: string[] };
+  } catch {
+    return { reason: "bad_model_output (not JSON)", line: output.slice(0, 200) };
+  }
+  const failed = Array.isArray(parsed?.revealed_fact_ids) && typeof parsed?.line === "string"
+    ? runChecks(c.checks, parsed, ctx).filter((r) => !r.pass)
+    : [];
+  if (failed.length === 0 && !checkReply(output, ctx)) return { reason: "bad_model_output", line: output.slice(0, 200) };
+  const reply = parsed;
+  return { reason: failed.length ? failed.map((f) => `${f.check} (${f.detail})`).join("; ") : null, line: String(reply.line) };
 }
 
 let totalRuns = 0;

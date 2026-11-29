@@ -53,6 +53,28 @@ describe("bad model output", () => {
   }
 });
 
+describe("cheap content checks at runtime", () => {
+  const cases: Array<[string, string]> = [
+    ["a person the base line never names", "Minh wrote that ticket, not me."],
+    ["a number the base line never has", "We built what ticket OC-999 said."],
+    ["three sentences", "We built it. It matched OC-142. Read it."],
+  ];
+  for (const [name, line] of cases) {
+    it(`answers 502 bad_model_output for ${name}`, async () => {
+      const model = new FakeModel(async () => replyText(line, ["fact_lit_ticket_calendar"]));
+      const res = await makeHandler(model).handler(post(VALID_HELD));
+      expect(res.status).toBe(502);
+      expect(await json(res)).toEqual({ ok: false, error: "bad_model_output" });
+    });
+  }
+
+  it("accepts names and numbers that come from the base line or the fact", async () => {
+    const model = new FakeModel(async () => replyText("OC-142 said calendar month, so we built that.", ["fact_lit_ticket_calendar"]));
+    const res = await makeHandler(model).handler(post(VALID_HELD));
+    expect(res.status).toBe(200);
+  });
+});
+
 describe("provider failures", () => {
   it("hides the provider message", async () => {
     const model = new FakeModel(async () => { throw new Error("upstream exploded: secret-detail-123"); });

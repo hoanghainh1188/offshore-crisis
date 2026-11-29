@@ -1,4 +1,5 @@
 // Builds the model input only from the backend's own game data (never from client text).
+import type { CheckContext } from "./prompt-checks.js";
 import type { PromptFiles } from "./prompt-loader.js";
 import type { ResolvedRequest } from "./validate-request.js";
 
@@ -27,4 +28,14 @@ export function buildPrompt(req: ResolvedRequest, prompt: PromptFiles): BuiltPro
   lines.push(`EXPECTED TAGS: ${JSON.stringify(req.expectedReveal)}`);
 
   return { system: prompt.system, user: lines.join("\n"), baseLine: turn.line };
+}
+
+/** What a reply to this request is checked against (runtime and prompt tests). */
+export function checkContext(req: ResolvedRequest): CheckContext {
+  return {
+    baseLine: req.turn.line,
+    factText: req.turn.fact?.text ?? null,
+    expectedReveal: req.expectedReveal,
+    names: [...req.template.npcs.values()].map((n) => n.name),
+  };
 }

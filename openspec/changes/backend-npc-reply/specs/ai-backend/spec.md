@@ -126,6 +126,24 @@ backend SHALL answer HTTP 502 with error `bad_model_output`.
 - **WHEN** the model output is not valid JSON
 - **THEN** the response is HTTP 502 with error `bad_model_output`
 
+### Requirement: Reply content adds no new information
+After the tag check, the backend SHALL also reject the reply with HTTP 502 and error
+`bad_model_output` when its `line` has more than 2 sentences, names an NPC from the case
+template that is not named in `base_line` or the fact text, or contains a number that is
+not in `base_line` or the fact text.
+
+#### Scenario: Reply names a new person
+- **WHEN** `base_line` names no one and the model's line says "Minh wrote that ticket"
+- **THEN** the response is HTTP 502 with error `bad_model_output`
+
+#### Scenario: Reply adds a number
+- **WHEN** `base_line` mentions OC-142 and the model's line mentions OC-999
+- **THEN** the response is HTTP 502 with error `bad_model_output`
+
+#### Scenario: Reply is too long
+- **WHEN** the model's line has 3 sentences
+- **THEN** the response is HTTP 502 with error `bad_model_output`
+
 ### Requirement: Backend data stays in sync with the game
 The backend SHALL read NPC, question, line and fact data only from files in `backend/data/`
 that are copies of the game's dialogue and case template files. A sync script SHALL

@@ -76,6 +76,10 @@ The output schema is `{ line: string (1–300 chars), revealed_fact_ids: string[
   be trusted. The review asked for "fall back whenever any id is dropped". Enforcing it
   here keeps one simple rule, and the game will check again (defence in depth).
 - `tone` is removed: nothing in the game reads it.
+- The cheap prompt-test checks also run at runtime: at most 2 sentences, no NPC name and
+  no number that is not in `base_line` or the fact text. They are deterministic and fast,
+  and the game falls back on failure, so they directly enforce "honest answers must not
+  mislead". `banned_phrases` stays in the prompt tests only (case-specific lists).
 
 ### D4. Data copy with a sync check
 `npm run sync-data` (`backend/scripts/sync-data.ts`) copies
@@ -153,6 +157,12 @@ offline and reused by the live script.
   runs it as part of verification.
 - [History mismatch: pre-written vs shown AI line] → accepted (see D1). Revisit in
   `game-ai-client` if playtests show repetition.
+- [Live pass threshold is loose] `min_case_pass_rate` 0.67 with 3 runs lets a single case
+  fall back up to 33% of the time. Accepted for the MVP because fallback is safe. Tighten
+  it, or add runs, after the first playtest shows the real fallback rate.
+- [Client asserts `fact_id`] See D1 "Trust": accepted on purpose, because fact texts are
+  public and the game checks its own expected reveal.
+- [History uses pre-written lines] See D1: intentional, to keep the request text-free.
 - [Cold starts on Vercel] → covered later by the game's timeout and fallback.
 
 ## Migration Plan

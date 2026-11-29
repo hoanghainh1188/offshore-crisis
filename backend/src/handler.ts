@@ -1,5 +1,5 @@
 // POST /npc-reply. Order: method → origin → body → ids → config → one model call → check.
-import { buildPrompt } from "./build-prompt.js";
+import { buildPrompt, checkContext } from "./build-prompt.js";
 import { checkReply, type NpcReply } from "./check-reply.js";
 import type { Config } from "./config.js";
 import { corsHeaders, isAllowedOrigin } from "./cors.js";
@@ -60,7 +60,7 @@ async function callModel(deps: HandlerDeps, text: string): Promise<Outcome> {
     return { ...fail({ status: 502, error: "provider_error" }), logDetail: providerDetail(err) };
   }
 
-  const reply = checkReply(output, resolved.value.expectedReveal);
+  const reply = checkReply(output, checkContext(resolved.value));
   return reply ? { status: 200, body: { ok: true, reply } } : fail({ status: 502, error: "bad_model_output" });
 }
 
@@ -77,6 +77,8 @@ async function handle(deps: HandlerDeps, request: Request): Promise<{ outcome: O
   }
   if (!allowed) return { outcome: fail({ status: 403, error: "forbidden_origin" }), headers };
 
+  // Early reject on a declared size. Without Content-Length, request.text() reads the whole
+  // body before parseBody checks it; Vercel's 4.5 MB request limit bounds that case.
   const declared = Number(request.headers.get("Content-Length") ?? "0");
   if (declared > MAX_BODY_BYTES) return { outcome: fail({ status: 413, error: "too_large" }), headers };
 

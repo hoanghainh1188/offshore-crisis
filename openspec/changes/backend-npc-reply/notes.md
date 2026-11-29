@@ -78,3 +78,19 @@
   the spend limit stay a hard pre-deploy gate (README "Deploy gate"). The runtime checks
   tags and shape only; sentence, name and number checks run in the prompt tests. After
   the fixes: `npm test` 96/96, `tsc` clean, `openspec validate --strict` valid.
+
+## 2026-11-29 — Implementation review fixes (PR #31)
+
+- `checkReply` now also runs `max_sentences` (2), `no_new_names` and `no_new_numbers` at
+  runtime; on failure the response is `bad_model_output`. This adds the spec requirement
+  "Reply content adds no new information" and 4 tests.
+- Shortened Linh's 4-sentence defensive `linh_client_changes` line to 2 sentences, keeping
+  the same facts (logged in `playtest/tuning-log.md`), and re-synced `backend/data/`.
+  7 other base lines have 3 sentences; the model compressed them in the live runs, so they
+  are left as they are.
+- design.md Risks: loose live threshold, the client-asserted `fact_id`, and history
+  built from pre-written lines. Added a comment on the missing-`Content-Length` case in
+  `handler.ts`.
+
+- Re-run after the fixes: GUT 308/308, `npm test` 100/100, `tsc` clean; live prompt check
+  (claude-haiku-5-5, 3 runs × 10 cases) all cases 100%, fallback rate 0.0% (0/30).

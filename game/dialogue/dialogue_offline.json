@@ -28,7 +28,7 @@
           "text": "Did the client ask for any changes during development?",
           "fact": "fact_coc_chat_agreement",
           "holds": {
-            "defensive": "...Fine. They asked in the shared chat to switch to their closing period. I wrote 'OK, will do'. I meant to update the spec.",
+            "defensive": "...Fine. They asked in the shared chat to switch to their closing period, and I wrote 'OK, will do', meaning to update the spec.",
             "honest": "Yes. In the shared chat they asked to switch the export to their closing period, and I replied 'OK, will do'. I never followed up."
           },
           "not_held": {
