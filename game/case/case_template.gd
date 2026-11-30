@@ -19,6 +19,8 @@ class Fact:
 	var text: String
 	## Possible holders, in "npc:<id>" or "artifact:<type>" form.
 	var holders: Array[String] = []
+	## Red herrings only: NPCs a report would wrongly blame if it took this lead as the cause.
+	var implicates: Array[StringName] = []
 
 
 class Npc:
@@ -36,6 +38,13 @@ class Variant:
 	var chain: Array[Fact] = []
 	var fixes: Array[String] = []
 	var prevention: Array[String] = []
+	## Blame data is case truth for grading; every NPC sits in exactly one of these three
+	## lists, so the grader never guesses about an unlisted person.
+	var not_to_blame: Array[StringName] = []
+	var not_sole_blame: Array[StringName] = []
+	var may_blame: Array[StringName] = []
+	## Process gaps that really own the cause, one line each.
+	var responsible: Array[String] = []
 
 
 var id: StringName
