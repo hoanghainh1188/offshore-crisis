@@ -183,7 +183,10 @@ curl -i -X POST http://localhost:3000/grade-report \
 
 ## Deploy (Harry)
 
-1. Create a Vercel project with root directory `backend/`.
+1. Create a Vercel project with root directory `backend/` (done: `offshore-crisis-backend`,
+   linked with `vercel link`; `backend/.gitignore` keeps `.vercel/` and `.env.local` out of
+   git). Note: without Git integration, the first `vercel deploy` of a new project goes to
+   production, not preview. The Hobby plan allows 3 custom firewall rules with rate limits.
 2. Set the environment variables above in the Vercel dashboard. The API key lives only
    there. `backend/data/` is committed; there is no build step that syncs it.
 3. Add a **Vercel Firewall rate-limit rule** for `/npc-reply` (for example, per IP), and a
