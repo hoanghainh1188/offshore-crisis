@@ -1,7 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [{ "source": "/npc-reply", "destination": "/api/npc-reply" }],
+  "rewrites": [
+    { "source": "/npc-reply", "destination": "/api/npc-reply" },
+    { "source": "/grade-report", "destination": "/api/grade-report" }
+  ],
   "functions": {
-    "api/npc-reply.ts": { "includeFiles": "data/**" }
+    "api/npc-reply.ts": { "includeFiles": "data/**" },
+    "api/grade-report.ts": { "includeFiles": "data/**", "maxDuration": 30 }
   }
 }

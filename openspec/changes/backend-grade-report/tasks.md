@@ -16,17 +16,17 @@
 
 ## 2. Request check (test-first)
 
-- [ ] 2.1 Write failing tests in `test/grade-request.test.ts`: extra top-level field,
+- [x] 2.1 Write failing tests in `test/grade-request.test.ts`: extra top-level field,
   extra `report` field, missing field, wrong type, all-blank report, body > 16 KB, section
   of 601 code points (and 600 with Japanese passes), fact of another variant, pinned not
   revealed, red herring not in `red_herring_ids`, duplicate ids → expected 400 code, no
   fake-model call.
-- [ ] 2.2 Implement `src/grade/validate-grade-request.ts` (strict zod, code-point length
+- [x] 2.2 Implement `src/grade/validate-grade-request.ts` (strict zod, code-point length
   from the report form copy, id resolution). Verify the 2.1 tests pass.
 
 ## 3. Prompt build and output check (test-first)
 
-- [ ] 3.1 Write failing tests in `test/grade-prompt.test.ts`: prompt holds the variant's
+- [x] 3.1 Write failing tests in `test/grade-prompt.test.ts`: prompt holds the variant's
   description, chain texts with revealed/pinned marks, only the request's red herrings,
   fixes and prevention; holds no text or id of other variants (checked for all 3
   variants); `</report_section>` in a section is escaped and the prompt has exactly four
@@ -34,18 +34,18 @@
   name and role, its `responsible` lines, and who each of the request's red herrings
   implicates, with no blame data of other variants (checked for all 3 variants).
   Implement `src/grade/build-grade-prompt.ts`. Verify they pass.
-- [ ] 3.2 Write failing tests in `test/grade-check.test.ts`: valid output accepted;
+- [x] 3.2 Write failing tests in `test/grade-check.test.ts`: valid output accepted;
   `accuracy: 4`, `-1`, `2.5`, `"2"`, missing `feedback`, extra field, empty or 601-char
   feedback, prose → rejected. Implement `src/grade/check-grade.ts`. Verify they pass.
 
 ## 4. Endpoint (test-first)
 
-- [ ] 4.1 Write failing tests in `test/grade-report.test.ts` with a fake model: 200 with
+- [x] 4.1 Write failing tests in `test/grade-report.test.ts` with a fake model: 200 with
   exactly seven grade fields; `GET` 405; no/other origin 403; allowed `OPTIONS` CORS;
   bad output 502 `bad_model_output` with exactly one model call; provider throws 502
   `provider_error` without its message; slow model 504 `timeout`; empty key 503
   `not_configured`; log line has no report text (`pallet`), no feedback, no key.
-- [ ] 4.2 Implement `src/grade/handler.ts` and `api/grade-report.ts`; add the rewrite,
+- [x] 4.2 Implement `src/grade/handler.ts` and `api/grade-report.ts`; add the rewrite,
   `includeFiles` and `maxDuration: 30` to `vercel.json`. Verify `npm test` and
   `npm run typecheck` pass.
 
