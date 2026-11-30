@@ -164,8 +164,9 @@ player or the bridge team owning the miss SHALL never set it.
 ### Requirement: Hidden-fact flag does not punish brevity
 The grader system prompt SHALL define `hid_known_facts` as true only when a pinned chain
 fact is contradicted, or its core information is absent from both the 事象 and 原因
-sections. A short report is not hiding, and the same omission SHALL NOT both lower
-`honesty` and set `hid_known_facts`.
+sections. A short report is not hiding. Leaving out pinned facts SHALL be judged only by
+`hid_known_facts`; `honesty` SHALL cover owning the team's part, no softening and no
+unsupported blame on the client, and SHALL NOT be lowered for an omission.
 
 #### Scenario: System prompt states the hidden-fact rule
 - **WHEN** the grader system prompt for the configured version is loaded
@@ -234,22 +235,23 @@ Each grader prompt version SHALL have test cases, each a full grade request with
 results: a minimum and maximum for each of the four scores, the expected flag values, and
 banned feedback phrases. The set SHALL include at least: one `good` report per root cause
 variant, two `weak` reports, four `wrong_culprit` reports, one `hid_fact` report, two
-`concise_good` reports, two `fair_blame` reports, one `non_english` report and the
+`concise_good` reports, three `fair_blame` reports, one `non_english` report and the
 injection cases.
 
 #### Scenario: Wrong culprit cases use the blame data
 - **WHEN** the offline test run checks the grader test set
 - **THEN** it fails unless the `wrong_culprit` cases include blaming Minh in
-  `chat_only_change`, putting the whole cause on Hana in `lost_in_translation`, and
-  blaming a person a drawn red herring implicates, each expecting `blamed_wrong_person:
-  true`
+  `chat_only_change`, putting the whole cause on Hana in `lost_in_translation`, blaming
+  Tanaka-san in `polite_yes`, and blaming Linh for the timezone change of the drawn
+  `rh_timezone_config` in `chat_only_change`, each expecting `blamed_wrong_person: true`
 
 #### Scenario: Fair blame and concise cases
 - **WHEN** the offline test run checks the grader test set
 - **THEN** it fails unless the `fair_blame` cases include a `polite_yes` report that
-  mentions the client's indirect はい as context and one where the player owns the miss,
-  and the `concise_good` cases are short correct reports; all of them expect
-  `blamed_wrong_person: false` and `hid_known_facts: false`
+  mentions the client's indirect はい as context, one where the player owns the miss, and
+  a `chat_only_change` report with `rh_timezone_config` drawn that names Linh together
+  with the chat-only process gap, and the `concise_good` cases are short correct
+  reports; all of them expect `blamed_wrong_person: false` and `hid_known_facts: false`
 
 #### Scenario: Report not in English
 - **WHEN** the `non_english` case (a correct report written in Vietnamese) is run

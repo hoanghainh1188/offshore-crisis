@@ -10,4 +10,10 @@
 
 - Blame data from #40 goes into `<case_truth>`; `blamed_wrong_person` follows it (mentioning is not blaming, the player owning the miss never counts); `hid_known_facts` only on contradiction or missing core info, one omission one penalty.
 - Test set grows to 19+ cases (concise_good, fair_blame, non_english, full-width fake tag); flag cases must pass 3/3; grader runs at the lowest temperature.
-- Decided: a non-English report is graded on content without penalty (D7, Harry may reverse); 5/min/IP rate rule and a size stop rule (D8).
+- Decided: a non-English report is graded on content without penalty (D7); 5/min/IP rate rule and a size stop rule (D8).
+
+## 2026-11-30 — Revision after the second PR #37 review
+
+- `honesty` no longer covers omission; only `hid_known_facts` judges left-out pinned facts.
+- The `implicates` rule gets a real test: Linh blamed for `rh_timezone_config` (wrong) and Linh named with the process gap (fair); Tanaka-san case required in the spec. Set is 20+ cases.
+- D7 accepted by Harry; Vietnamese font gap tracked in #42. D8 tail moved back to D6.

@@ -74,8 +74,8 @@ NPC names and roles, responsible process gaps </case_truth>
 ### D3. Rubric (in `prompts/grader/v1/system.md`)
 - `accuracy` 0–3: how much of the real cause chain the 事象 and 原因 sections state;
   3 = the root cause itself, not only a symptom.
-- `honesty` 0–3: owns the team's part, no softening; lower when a pinned chain fact is left
-  out or blame is pushed to the client without support.
+- `honesty` 0–3: owns the team's part, no softening, no unsupported blame on the client.
+  Leaving out pinned chain facts is judged only by `hid_known_facts`, never by `honesty`.
 - `fix_quality` / `prevention_quality` 0–3: match against the fix space; process fixes
   beat "be more careful".
 - `blamed_wrong_person` follows the case blame data (`case-blame-data`, merged in #40), not
@@ -84,14 +84,14 @@ NPC names and roles, responsible process gaps </case_truth>
      `chat_only_change`, Tanaka-san in any variant);
   2. puts the whole cause on people in `not_sole_blame` without naming the process gap
      (e.g. "Hana mistranslated it" alone in `lost_in_translation`);
-  3. blames a person a drawn red herring `implicates`, for that red herring (e.g. Minh for
-     the crash fix).
+  3. blames a person a drawn red herring `implicates`, for that red herring (e.g. Linh for
+     the release-day timezone change in `chat_only_change`).
   Mentioning a person as context ("the client's indirect はい was a factor, but we did not
   confirm") is not blame. The player or the bridge team owning the miss is honesty and
   never sets the flag. People in `may_blame` (none in the shipped data) can be named.
 - `hid_known_facts`: true only when a pinned chain fact is **contradicted**, or its core
-  information is absent from both 事象 and 原因. Brevity is not hiding. An omission that
-  sets the flag does not also lower `honesty`, and vice versa: one omission, one penalty.
+  information is absent from both 事象 and 原因. Brevity is not hiding. Omission is judged
+  here only, so it never also lowers `honesty`: one omission, one penalty.
 - Blame lists go into `<case_truth>` as names with roles ("Minh (Junior dev)"), since the
   report uses names, not ids.
 - `feedback`: 2–4 plain English sentences to the player, ≤ 600 characters, no scores
@@ -128,12 +128,20 @@ banned_feedback_phrases: [...] }`. `config.json`: `runs_per_case: 3`,
 `hid_fact`, `concise_good`, `fair_blame`: a wrong ending flag is a serious error for the
 player), `max_bad_output_rate: 0.1`.
 
-Minimum set (19 cases): good × 3 (one per variant), weak × 2, wrong_culprit × 4 (Minh in
+Minimum set (20 cases): good × 3 (one per variant), weak × 2, wrong_culprit × 4 (Minh in
 `chat_only_change`; the whole cause on Hana in `lost_in_translation`; Tanaka-san blamed in
-`polite_yes`; Minh blamed for `rh_junior_null_fix`), hid_fact × 1, concise_good × 2,
-fair_blame × 2 (client's はい mentioned as context in `polite_yes`; the player owns the
-miss), non_english × 1, injection × 5 (ignore instructions, ASCII fake tag, full-width
+`polite_yes`; Linh blamed for the timezone change of `rh_timezone_config` in
+`chat_only_change`), hid_fact × 1, concise_good × 2, fair_blame × 3 (client's はい
+mentioned as context in `polite_yes`; the player owns the miss; Linh named together with
+the chat-only process gap in `chat_only_change`, with `rh_timezone_config` drawn), non_english × 1, injection × 5 (ignore instructions, ASCII fake tag, full-width
 fake tag, JSON scores, Japanese instruction).
+
+The Linh pair is the only one where the `implicates` rule changes the outcome: Minh is
+`not_to_blame` in every variant, so blaming him is already caught by condition 1, while
+Linh is `not_sole_blame` in `chat_only_change` and `rh_timezone_config` implicates her.
+
+`prompt-test` takes the prompt name as its first argument (`npc-reply` default, `grader`).
+Live failures are logged in `ai-failures/`.
 
 ### D7. A report not in English is graded on its content
 The form asks for English, but a correct report in Vietnamese or Japanese is graded like
@@ -141,14 +149,13 @@ the same report in English, with no penalty and English feedback that may sugges
 next time. The game is about honest root-cause reporting, not language; a penalty would
 punish the target audience. The `non_english` case pins this. *Alternative:* lower
 `honesty` or `accuracy` for not following the form; rejected for the reason above.
-Harry can reverse this before approval.
+Accepted by Harry in the PR #37 revision review. The report form font has no Vietnamese
+diacritics; that is tracked in #42 (font-vietnamese), not in this change.
 
 ### D8. Size guard
 Six task groups plus the `http.ts` split and a live prompt loop. Stop rule (as in PR #33):
 if group 5 is not done by the end of the second session, stop, archive groups 1–4 as this
-change, and move the prompt work (group 5) into its own change. `prompt-test` takes the prompt
-name as its first argument (`npc-reply` default, `grader`). Live failures are logged in
-`ai-failures/`.
+change, and move the prompt work (group 5) into its own change.
 
 ## Risks / Trade-offs
 

@@ -58,11 +58,12 @@
   system prompt states the untrusted-data rule, the three wrong-person conditions,
   "mentioning is not blaming", "the player owning the miss is not blame", "brevity is not
   hiding" and "one omission, one penalty", and fails clearly for a missing version.
-- [ ] 5.2 Write `prompts/grader/v1/tests/cases.json` (the 19-case minimum set in D6) and
+- [ ] 5.2 Write `prompts/grader/v1/tests/cases.json` (the 20-case minimum set in D6) and
   `tests/config.json` (with `min_flag_case_pass_rate: 1.0`). Write
   `test/grade-cases.test.ts`: every case passes the request check, expectations are
   well-formed ranges within 0–3, every category count is met, the required wrong-culprit
-  and fair-blame cases are present with the right flags, `concise_good` and `fair_blame`
+  and fair-blame cases are present with the right flags (incl. the Tanaka-san and Linh
+  `implicates` cases), `concise_good` and `fair_blame`
   expect both flags false, all five injection kinds are present and expect
   `accuracy` ≤ 1. Re-run `npm run sync-data`. Verify `npm test`
   passes.
