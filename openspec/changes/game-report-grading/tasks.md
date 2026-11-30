@@ -30,7 +30,7 @@ Start only after `backend-grade-report` is merged into `main`.
 
 ## 2. Transport and settings
 
-- [ ] 2.1 Add `grade_url` and `grade_timeout_seconds` to `AIConfig` and
+- [x] 2.1 Add `grade_url` and `grade_timeout_seconds` to `AIConfig` and
   `ai_config.tres` (empty URL, 25 s). Add `send_grade_report` and
   `grade_report_finished` to `AIClient`, reusing transport, timeout and cancel. Extend the
   AIClient GUT test with a fake transport: result arrives by signal, timeout gives
@@ -38,7 +38,7 @@ Start only after `backend-grade-report` is merged into `main`.
 
 ## 3. Grading flow (test-first)
 
-- [ ] 3.1 Write failing GUT tests for `ReportGrader` with a fake transport: one send on
+- [x] 3.1 Write failing GUT tests for `ReportGrader` with a fake transport: one send on
   submit; no send with empty `grade_url` (keyword grade at once); bad-then-good → 2 sends,
   source `ai`; two timeouts → 2 sends, source `keywords`; HTTP 400 → 1 send, keywords;
   never a third send; `http_502:bad_model_output` is retried; reset while pending → no
@@ -46,12 +46,12 @@ Start only after `backend-grade-report` is merged into `main`.
   stores both flags false and `code_hid_known_facts` from the code check; log lines match
   the spec (`code_hid=`, `reason=http_502:bad_model_output`) and never contain report text
   (`pallet`) or feedback.
-- [ ] 3.2 Implement `ReportGrader` and `GameState.grade` (cleared on new run). Verify the
+- [x] 3.2 Implement `ReportGrader` and `GameState.grade` (cleared on new run). Verify the
   3.1 tests and the full GUT suite pass.
 
 ## 4. Meeting screen
 
-- [ ] 4.1 Write failing GUT integration tests: after Submit report the meeting screen
+- [x] 4.1 Write failing GUT integration tests: after Submit report the meeting screen
   shows `17:00` and "Tanaka-san is reading your report…" while pending, then "You handed
   in your report." on `grade_ready`; Submit nothing shows its line at once and sends no
   request; the clock does not move. Wire `Run` → `ReportGrader` → `MeetingPlaceholder`

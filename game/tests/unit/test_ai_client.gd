@@ -76,3 +76,50 @@ func test_cancelled_request_emits_nothing() -> void:
 	_fake.answer_last(200, FakeTransport.ok_body("Fine.", []))
 	await wait_process_frames(2)
 	assert_eq(_results.size(), 0)
+
+
+func _grade_results() -> Array[Array]:
+	var results: Array[Array] = []
+	_client.grade_report_finished.connect(
+		func(id: int, response: AIResponse) -> void: results.append([id, response]))
+	return results
+
+
+func test_grade_result_arrives_by_its_own_signal() -> void:
+	var grades: Array[Array] = _grade_results()
+	var id: int = _client.send_grade_report("http://backend.test/grade-report", {"a": 1}, 5.0)
+	assert_eq(_fake.requests[-1]["url"], "http://backend.test/grade-report")
+	assert_eq(_fake.requests[-1]["timeout"], 5.0)
+	_fake.answer_last(200, GradeFixtures.grade_body())
+	assert_eq(grades.size(), 0, "never during the call")
+	await wait_process_frames(1)
+	assert_eq(grades.size(), 1)
+	assert_eq(grades[0][0], id)
+	assert_true((grades[0][1] as AIResponse).ok)
+	assert_eq(_results.size(), 0, "no NPC reply signal for a grade")
+
+
+func test_grade_error_keeps_the_backend_code() -> void:
+	var grades: Array[Array] = _grade_results()
+	_client.send_grade_report(URL, {}, 5.0)
+	_fake.answer_last(502, {"ok": false, "error": "bad_model_output"})
+	await wait_process_frames(1)
+	assert_eq((grades[0][1] as AIResponse).error, "http_502:bad_model_output")
+
+
+func test_grade_timeout() -> void:
+	var grades: Array[Array] = _grade_results()
+	_client.send_grade_report(URL, {}, 0.05)
+	await wait_seconds(0.2)
+	assert_eq(grades.size(), 1)
+	assert_eq((grades[0][1] as AIResponse).error, "timeout")
+	assert_eq(_fake.cancelled_ids.size(), 1)
+
+
+func test_cancelled_grade_emits_nothing() -> void:
+	var grades: Array[Array] = _grade_results()
+	var id: int = _client.send_grade_report(URL, {}, 5.0)
+	_client.cancel(id)
+	_fake.answer_last(200, GradeFixtures.grade_body())
+	await wait_process_frames(2)
+	assert_eq(grades.size(), 0)

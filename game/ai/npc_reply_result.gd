@@ -24,7 +24,10 @@ static func failure(code: String) -> NpcReplyResult:
 
 ## `result` is an HTTPRequest.Result value; `status` the HTTP status code.
 static func from_response(result: int, status: int, body: PackedByteArray) -> NpcReplyResult:
-	var response: AIResponse = AIResponse.from_response(result, status, body)
+	return from_ai_response(AIResponse.from_response(result, status, body))
+
+
+static func from_ai_response(response: AIResponse) -> NpcReplyResult:
 	if not response.ok:
 		return failure(response.error)
 	var raw: Variant = response.data.get("reply")

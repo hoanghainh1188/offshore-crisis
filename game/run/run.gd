@@ -1,7 +1,7 @@
 class_name Run
 extends Node
 ## Main scene. Runs one case as a sequence of screens: briefing -> office -> report form ->
-## meeting (specs/run-flow, specs/incident-report). Swaps child screens instead of change_scene_to_file() so the whole
+## meeting (specs/run-flow, specs/incident-report, specs/report-grading). Swaps child screens instead of change_scene_to_file() so the whole
 ## flow also works inside GUT.
 
 const BRIEFING_SCENE: PackedScene = preload("res://run/briefing/briefing_screen.tscn")
@@ -15,6 +15,8 @@ const MEETING_SCENE: PackedScene = preload("res://run/meeting/meeting_placeholde
 
 ## The screen currently shown; exactly one at a time.
 var current_screen: Node
+## Grades the submitted report; null before the report choice or after "no report".
+var grader: ReportGrader = null
 
 
 func _ready() -> void:
@@ -63,7 +65,18 @@ func _on_report_chosen(report: IncidentReport) -> void:
 func _show_meeting(report: IncidentReport) -> void:
 	var meeting: MeetingPlaceholder = MEETING_SCENE.instantiate() as MeetingPlaceholder
 	_show(meeting)
-	meeting.show_choice(report)
+	if not report.submitted:
+		meeting.show_choice(report)
+		return
+	meeting.show_choice(report, true)
+	# Outlives screen swaps; the keyword fallback may finish inside start().
+	grader = ReportGrader.new()
+	grader.name = &"ReportGrader"
+	add_child(grader)
+	grader.grade_ready.connect(func(_grade: GradeResult) -> void:
+		if is_instance_valid(meeting):
+			meeting.show_graded(), CONNECT_ONE_SHOT)
+	grader.start(report)
 
 
 func _show(screen: Node) -> void:

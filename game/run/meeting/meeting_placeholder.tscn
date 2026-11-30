@@ -49,5 +49,5 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.5, 0.55, 1)
 theme_override_font_sizes/font_size = 10
-text = "(Placeholder: grading and the ending come in a later build.)"
+text = "(Placeholder: the ending comes in a later build.)"
 horizontal_alignment = 1
