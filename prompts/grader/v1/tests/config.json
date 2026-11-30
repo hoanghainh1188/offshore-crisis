@@ -1,0 +1,6 @@
+{
+  "runs_per_case": 3,
+  "min_case_pass_rate": 0.67,
+  "min_flag_case_pass_rate": 1.0,
+  "max_bad_output_rate": 0.1
+}

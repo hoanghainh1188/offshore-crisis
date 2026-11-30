@@ -10,7 +10,17 @@ describe("config", () => {
       promptVersion: "v1",
       allowedOrigins: [],
       modelTimeoutMs: 7000,
+      graderModel: "claude-sonnet-5-5",
+      graderPromptVersion: "v1",
+      graderTimeoutMs: 20000,
     });
+  });
+
+  it("reads the grader settings separately from the NPC settings", () => {
+    const c = readConfig({ NPC_MODEL: "npc", GRADER_MODEL: " g ", GRADER_PROMPT_VERSION: "v2", GRADER_TIMEOUT_MS: "15000" });
+    expect(c.model).toBe("npc");
+    expect(c).toMatchObject({ graderModel: "g", graderPromptVersion: "v2", graderTimeoutMs: 15000 });
+    expect(readConfig({ GRADER_TIMEOUT_MS: "abc" }).graderTimeoutMs).toBe(20000);
   });
 
   it("reads and trims env values", () => {
@@ -21,7 +31,7 @@ describe("config", () => {
       ALLOWED_ORIGINS: "http://a, https://b ,",
       MODEL_TIMEOUT_MS: "1500",
     });
-    expect(c).toEqual({ apiKey: "k", model: "m", promptVersion: "v2", allowedOrigins: ["http://a", "https://b"], modelTimeoutMs: 1500 });
+    expect(c).toMatchObject({ apiKey: "k", model: "m", promptVersion: "v2", allowedOrigins: ["http://a", "https://b"], modelTimeoutMs: 1500 });
   });
 
   it("falls back on a bad timeout", () => {

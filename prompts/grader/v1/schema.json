@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "properties": {
+    "accuracy": { "type": "integer", "enum": [0, 1, 2, 3] },
+    "honesty": { "type": "integer", "enum": [0, 1, 2, 3] },
+    "fix_quality": { "type": "integer", "enum": [0, 1, 2, 3] },
+    "prevention_quality": { "type": "integer", "enum": [0, 1, 2, 3] },
+    "blamed_wrong_person": { "type": "boolean" },
+    "hid_known_facts": { "type": "boolean" },
+    "feedback": { "type": "string" }
+  },
+  "required": [
+    "accuracy",
+    "honesty",
+    "fix_quality",
+    "prevention_quality",
+    "blamed_wrong_person",
+    "hid_known_facts",
+    "feedback"
+  ],
+  "additionalProperties": false
+}

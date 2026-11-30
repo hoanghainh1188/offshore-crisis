@@ -1,11 +1,12 @@
 # Backend
 
 A small Node + TypeScript service on Vercel. It holds the model API key and gives the game
-one endpoint, `POST /npc-reply`, which rephrases an NPC's pre-written line in the NPC's
-attitude. `POST /grade-report` comes in a later change. See `docs/gdd.md` §7 and §13 and
-the `ai-backend` spec.
+two endpoints: `POST /npc-reply`, which rephrases an NPC's pre-written line in the NPC's
+attitude, and `POST /grade-report`, which scores the player's 5 PM incident report. See
+`docs/gdd.md` §7, §10 and §13 and the `ai-backend` spec.
 
-The game does not call this service yet. That is the `game-ai-client` change.
+The game calls `/npc-reply` through `AIClient`. Nothing calls `/grade-report` yet; that is
+the `game-report-grading` change.
 
 ## Endpoint: `POST /npc-reply`
 
@@ -60,6 +61,56 @@ retry. The log gets one line per request: method, status, error code and duratio
 (401) can be told apart from an outage. The log never holds the body, prompt, key or the
 provider's message. Responses always send `Cache-Control: no-store` and `Vary: Origin`.
 
+## Endpoint: `POST /grade-report`
+
+The request holds the run's truth as **ids** plus the four report sections, which are the
+only free text. Any extra field is rejected.
+
+```json
+{
+  "template_id": "wrong_delivery",
+  "variant_id": "lost_in_translation",
+  "red_herring_ids": ["rh_junior_null_fix"],
+  "revealed_fact_ids": ["fact_lit_ticket_calendar", "rh_junior_null_fix"],
+  "pinned_fact_ids": ["fact_lit_ticket_calendar"],
+  "report": { "what_happened": "...", "root_cause": "...", "immediate_fix": "...", "prevention": "..." }
+}
+```
+
+- `revealed_fact_ids` may hold the variant's chain facts and the request's red herrings;
+  `pinned_fact_ids` must be a subset of `revealed_fact_ids`. No duplicates.
+- Each section holds at most `max_chars_per_section` from `game/report/report_form.json`
+  (600), counted in code points like Godot. At least one section must have text.
+- The backend looks up the root cause, chain facts, red herrings, fix space and blame data
+  from `data/`. The report goes into the prompt with `&`, `<` and `>` escaped, each section
+  in its own `<report_section>` block, after a `<case_truth>` block.
+
+Success (`200`):
+
+```json
+{
+  "ok": true,
+  "grade": {
+    "accuracy": 3, "honesty": 2, "fix_quality": 2, "prevention_quality": 1,
+    "blamed_wrong_person": false, "hid_known_facts": false, "feedback": "..."
+  }
+}
+```
+
+Scores are whole numbers 0–3, flags are booleans, `feedback` is 1–600 characters. Any
+other model output is `502 bad_model_output`; the game retries once, then falls back to
+keyword scoring. Errors use the same envelope and codes as `/npc-reply`, with these
+differences: `413 too_large` is a body over 16 KB; `400 bad_request` also covers an
+all-blank report and a section over the limit; `400 unknown_id` also covers a fact of
+another variant, a pinned fact that was not revealed, a red herring that was not drawn,
+and duplicates; `504 timeout` uses `GRADER_TIMEOUT_MS`.
+
+Each request makes at most one model call: `max_tokens` 600, thinking off, no retry. The log line (`grade-report method= status= error= ms=`) never holds report
+text, feedback, the prompt or the key. `claude-sonnet-5-5` rejects `temperature` (so the
+API default is used) and turns thinking off with `thinking: {"type": "between_tools"}`
+instead of `disabled` (`GRADER_THINKING_OFF` in `src/grade/handler.ts`). Check both when
+changing `GRADER_MODEL`: a rejected setting shows up as `provider_error` in the live check.
+
 ## Environment variables
 
 These are listed in the repo's `.env.example`.
@@ -70,14 +121,18 @@ These are listed in the repo's `.env.example`.
 | `NPC_MODEL` | `claude-haiku-5-5` | |
 | `NPC_PROMPT_VERSION` | `v1` | Folder in `prompts/npc-reply/`. |
 | `ALLOWED_ORIGINS` | empty (blocks everything) | Comma-separated, e.g. `http://localhost:8060`. |
-| `MODEL_TIMEOUT_MS` | `7000` | |
+| `MODEL_TIMEOUT_MS` | `7000` | NPC replies. |
+| `GRADER_MODEL` | `claude-sonnet-5-5` | Stronger than the NPC model. |
+| `GRADER_PROMPT_VERSION` | `v1` | Folder in `prompts/grader/`. |
+| `GRADER_TIMEOUT_MS` | `20000` | Below the game's 25 s grade timeout and the 30 s `maxDuration`. |
 
 ## Game data copy
 
 Vercel deploys `backend/` as its root, so the function reads copies in `data/` of:
 - `game/dialogue/dialogue_offline.json`;
 - `game/case/templates/*.json`;
-- `prompts/npc-reply/`.
+- `game/report/report_form.json` (the per-section limit);
+- `prompts/npc-reply/` and `prompts/grader/`.
 
 After changing any of them, run:
 
@@ -96,9 +151,18 @@ npm test                 # offline, fake model, no key needed
 npm run typecheck
 ```
 
-Live prompt check: put your key in `backend/.env` (never commit it), then run
-`npm run prompt-test`. It runs each case in `prompts/npc-reply/<version>/tests/` 3 times
-and prints the pass rate per case, the fallback rate and whether the threshold is met.
+Live prompt checks: put your key in `backend/.env` (never commit it), then run:
+
+```bash
+npm run prompt-test             # NPC replies, prompts/npc-reply/<version>/tests/
+npm run prompt-test -- grader   # grader, prompts/grader/<version>/tests/
+```
+
+Each case runs 3 times. The NPC check prints the pass rate per case, the fallback rate and
+whether the threshold is met. The grader check prints the scores, flags and feedback of
+each run, the pass count per case, the `bad_model_output` rate and whether the thresholds
+are met (cases that test an ending flag must pass 3 of 3). Without a key, both exit with
+code 2 and send nothing.
 
 Local endpoint with `vercel dev` (reads `backend/.env`):
 
@@ -111,15 +175,27 @@ curl -i -X POST http://localhost:3000/npc-reply \
 
 Without the `Origin` header the answer is `403`, as it is for any script.
 
+```bash
+curl -i -X POST http://localhost:3000/grade-report \
+  -H "Origin: http://localhost:8060" -H "Content-Type: application/json" \
+  -d '{"template_id":"wrong_delivery","variant_id":"lost_in_translation","red_herring_ids":[],"revealed_fact_ids":["fact_lit_unconfirmed_note"],"pinned_fact_ids":["fact_lit_unconfirmed_note"],"report":{"what_happened":"The export used calendar month.","root_cause":"Nobody confirmed the translation of 締め with the client.","immediate_fix":"Regroup by the closing period and re-deliver.","prevention":"Unconfirmed translations block their ticket."}}'
+```
+
 ## Deploy (Harry)
 
-1. Create a Vercel project with root directory `backend/`.
+1. Create a Vercel project with root directory `backend/` (done: `offshore-crisis-backend`,
+   linked with `vercel link`; `backend/.gitignore` keeps `.vercel/` and `.env.local` out of
+   git). Note: without Git integration, the first `vercel deploy` of a new project goes to
+   production, not preview. The Hobby plan allows 3 custom firewall rules but only one
+   rate-limit rule (a second one fails with 402).
 2. Set the environment variables above in the Vercel dashboard. The API key lives only
    there. `backend/data/` is committed; there is no build step that syncs it.
-3. Add a **Vercel Firewall rate-limit rule** for `/npc-reply` (for example, per IP). Check
-   first that the project's plan supports rate-limit rules.
+3. **Vercel Firewall rate limit** (done): one rule, "Rate limit backend", **30 requests per
+   minute per IP**, shared by `/npc-reply`, `/grade-report` and their `/api/...` paths.
+   The Hobby plan allows only one rate-limit rule, so the grader shares the NPC limit
+   (Harry's decision). On a Pro plan, split it and give `/grade-report` 5 per minute.
 4. Set a monthly **spend limit** in the Anthropic console.
-5. Deploy, then run the curl check above against the production URL with an allowed
+5. Deploy, then run the curl checks above against the production URL with an allowed
    `Origin`.
 
 **Deploy gate:** do not put the backend URL into the game (`game-ai-client`) until steps 3
