@@ -67,6 +67,12 @@ describe("grade prompt holds the run's truth only", () => {
     expect(lineOf("fact_coc_chat_agreement")).toContain("[revealed, not pinned]");
     expect(lineOf("fact_coc_spec_unchanged")).toContain("[not revealed]");
     expect(user.match(/, pinned\]/g)).toHaveLength(1);
+    expect(user).toContain("PINNED FACTS (only these can set hid_known_facts): fact_coc_no_ticket");
+  });
+
+  it("says none is pinned when the player pinned nothing", () => {
+    const user = userOf(gradeWith({ revealed_fact_ids: ["fact_lit_ticket_calendar"], pinned_fact_ids: [] }));
+    expect(user).toContain("PINNED FACTS (only these can set hid_known_facts): none");
   });
 });
 

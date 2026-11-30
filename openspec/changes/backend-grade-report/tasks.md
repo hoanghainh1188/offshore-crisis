@@ -72,7 +72,7 @@
   with pass rate per case, `bad_model_output` rate and threshold result; flag-category
   cases use `min_flag_case_pass_rate`. Verify it exits 2
   with a clear message and sends nothing when no API key is set.
-- [ ] 5.4 Run `npm run prompt-test -- grader` locally with Harry's key in `backend/.env`.
+- [x] 5.4 Run `npm run prompt-test -- grader` locally with Harry's key in `backend/.env`.
   Verify the threshold is met; log every failing case in `ai-failures/` and fix the
   prompt (still v1, not shipped yet) until it passes.
 

@@ -6,7 +6,7 @@ import { buildGradePrompt } from "../src/grade/build-grade-prompt.js";
 import { loadGradeData } from "../src/grade/case-truth.js";
 import { checkGrade } from "../src/grade/check-grade.js";
 import { gradeMisses, gradeThreshold, loadGradeTests, type CaseResult, type GradeCase } from "../src/grade/grade-cases.js";
-import { GRADER_MAX_OUTPUT_TOKENS, GRADER_TEMPERATURE } from "../src/grade/handler.js";
+import { GRADER_MAX_OUTPUT_TOKENS, GRADER_THINKING_OFF } from "../src/grade/handler.js";
 import { checkGradeRequest, type GradeRequest } from "../src/grade/validate-grade-request.js";
 import { AnthropicModelClient, withTimeout } from "../src/model-client.js";
 import { loadPrompt } from "../src/prompt-loader.js";
@@ -21,7 +21,7 @@ export async function runGraderPromptTest(config: Config): Promise<number> {
   const data = loadGradeData();
   const prompt = loadPrompt(config.graderPromptVersion, undefined, "grader");
   const { cases, config: testConfig } = loadGradeTests(config.graderPromptVersion);
-  const model = new AnthropicModelClient(config.apiKey, config.graderModel, config.graderTimeoutMs);
+  const model = new AnthropicModelClient(config.apiKey, config.graderModel, config.graderTimeoutMs, undefined, GRADER_THINKING_OFF);
 
   function resolveCase(c: GradeCase): GradeRequest {
     const checked = checkGradeRequest(JSON.stringify(c.request), data);
@@ -34,7 +34,7 @@ export async function runGraderPromptTest(config: Config): Promise<number> {
     let output: string;
     try {
       output = await withTimeout(
-        model.complete({ system: prompt.system, user, schema: prompt.schema, maxTokens: GRADER_MAX_OUTPUT_TOKENS, temperature: GRADER_TEMPERATURE }),
+        model.complete({ system: prompt.system, user, schema: prompt.schema, maxTokens: GRADER_MAX_OUTPUT_TOKENS }),
         config.graderTimeoutMs,
       );
     } catch (err) {

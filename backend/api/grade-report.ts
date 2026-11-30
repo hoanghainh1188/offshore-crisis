@@ -1,7 +1,7 @@
 // Vercel Function entry for POST /grade-report (rewritten from /grade-report in vercel.json).
 import { readConfig } from "../src/config.js";
 import { loadGradeData } from "../src/grade/case-truth.js";
-import { createGradeHandler } from "../src/grade/handler.js";
+import { createGradeHandler, GRADER_THINKING_OFF } from "../src/grade/handler.js";
 import { AnthropicModelClient } from "../src/model-client.js";
 import { loadPrompt } from "../src/prompt-loader.js";
 
@@ -14,7 +14,7 @@ function getHandler(): (request: Request) => Promise<Response> {
     config,
     data: loadGradeData(),
     prompt: loadPrompt(config.graderPromptVersion, undefined, "grader"),
-    model: config.apiKey ? new AnthropicModelClient(config.apiKey, config.graderModel, config.graderTimeoutMs) : null,
+    model: config.apiKey ? new AnthropicModelClient(config.apiKey, config.graderModel, config.graderTimeoutMs, undefined, GRADER_THINKING_OFF) : null,
     log: (line) => console.log(line),
   });
   return handler;

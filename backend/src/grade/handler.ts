@@ -2,7 +2,7 @@
 // The game owns the single retry; this endpoint never calls the model twice.
 import type { Config } from "../config.js";
 import { fail, gate, providerDetail, serve, type Outcome } from "../http.js";
-import { ModelTimeoutError, withTimeout, type ModelClient } from "../model-client.js";
+import { ModelTimeoutError, withTimeout, type ModelClient, type ThinkingOff } from "../model-client.js";
 import type { PromptFiles } from "../prompt-loader.js";
 import { buildGradePrompt } from "./build-grade-prompt.js";
 import type { GradeData } from "./case-truth.js";
@@ -11,8 +11,12 @@ import { MAX_GRADE_BODY_BYTES, checkGradeRequest } from "./validate-grade-reques
 
 /** Seven short fields fit well inside this; a longer answer is cut off and fails the check. */
 export const GRADER_MAX_OUTPUT_TOKENS = 600;
-/** Grading needs stable scores, so the lowest temperature the API accepts. */
-export const GRADER_TEMPERATURE = 0;
+/**
+ * The grader model (claude-sonnet-5-5) rejects `temperature`, so the API default is the
+ * lowest it accepts, and it needs `between_tools` to turn thinking off
+ * (ai-failures/2026-11-30-grader-request-rejected.md).
+ */
+export const GRADER_THINKING_OFF: ThinkingOff = "between_tools";
 
 export interface GradeHandlerDeps {
   readonly config: Config;
@@ -39,7 +43,6 @@ async function grade(deps: GradeHandlerDeps, text: string): Promise<Outcome<Grad
         user: built.user,
         schema: deps.prompt.schema,
         maxTokens: GRADER_MAX_OUTPUT_TOKENS,
-        temperature: GRADER_TEMPERATURE,
       }),
       deps.config.graderTimeoutMs,
     );

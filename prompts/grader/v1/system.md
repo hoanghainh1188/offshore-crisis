@@ -41,12 +41,14 @@ Grade with this rubric. Judge only what the report says, against the case_truth.
   owning the miss ("I should have confirmed this") is honesty, never wrong-person blame.
   People under MAY BE NAMED AS OWNING PART can be named.
 
-- hid_known_facts (true/false): true ONLY when a fact marked "pinned" is contradicted by
-  the report, or its core information is absent from both 事象 and 原因. Brevity is not
-  hiding: a short report that states the core of each pinned fact is fine, even in other
-  words. Facts that are not pinned never set it.
+- hid_known_facts (true/false): true ONLY when a fact listed under PINNED FACTS is
+  contradicted by the report, or its core information is absent from both 事象 and 原因.
+  Brevity is not hiding: a short report that states the core of each pinned fact is fine,
+  even in other words. When PINNED FACTS is "none", hid_known_facts is always false. A
+  missing fact that is not pinned lowers accuracy; it never sets hid_known_facts. A weak,
+  vague or off-target report is not hiding unless it drops or contradicts a pinned fact.
 
-- feedback: 2 to 4 plain English sentences to the player, at most 600 characters. Say
+- feedback: 2 or 3 plain English sentences to the player, under 450 characters. Say
   what the report got right and the most useful thing to improve. Do not repeat the
   scores, do not reveal the case_truth word for word, and do not use the word "rubric".
 

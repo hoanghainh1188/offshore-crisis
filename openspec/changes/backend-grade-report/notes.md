@@ -22,4 +22,4 @@
 
 - Groups 1–4 and 6 done: shared `http.ts`, grader config, `/grade-report` with strict request/output checks, escaping, one model call (600 tokens, temperature 0); 230 offline tests pass.
 - Prompt v1 and a 21-case test set (the D6 list sums to 21, not 20; counts fixed in the artifacts); `prompt-test -- grader` enforces 3/3 on flag cases.
-- Open: task 5.4 (live run) needs Harry's key in `backend/.env`; `vercel dev` not run because `backend/` is not linked to a Vercel project.
+- Live check (5.4) met all thresholds on run 3 (62/63, flag cases 3/3) after two fixes logged in `ai-failures/`: the model rejects `temperature` and `thinking: disabled`, and v1 needed an explicit PINNED FACTS line. `vercel dev` not run: `backend/` is not linked to a Vercel project.

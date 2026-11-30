@@ -43,6 +43,13 @@ describe("AnthropicModelClient", () => {
     expect(calls[1]).toMatchObject({ max_tokens: 600, temperature: 0 });
   });
 
+  it("sends the configured thinking-off mode for models that reject disabled", async () => {
+    const { impl, calls } = fakeFetch(200, message);
+    const client = new AnthropicModelClient("k", "m", 1000, impl, "between_tools");
+    await client.complete({ system: "S", user: "U", schema: {} });
+    expect(calls[0]).toMatchObject({ thinking: { type: "between_tools" } });
+  });
+
   it("does not retry a failed call", async () => {
     const { impl, calls } = fakeFetch(500, { type: "error", error: { type: "api_error", message: "x" } });
     const client = new AnthropicModelClient("k", "m", 1000, impl);

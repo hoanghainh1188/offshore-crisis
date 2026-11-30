@@ -105,11 +105,11 @@ all-blank report and a section over the limit; `400 unknown_id` also covers a fa
 another variant, a pinned fact that was not revealed, a red herring that was not drawn,
 and duplicates; `504 timeout` uses `GRADER_TIMEOUT_MS`.
 
-Each request makes at most one model call: `max_tokens` 600, thinking off, temperature 0,
-no retry. The log line (`grade-report method= status= error= ms=`) never holds report
-text, feedback, the prompt or the key. If the grader model ever rejects `temperature: 0`,
-the live prompt check fails with `provider_error`; then drop the temperature in
-`src/grade/handler.ts` (the API default is used) and note it here.
+Each request makes at most one model call: `max_tokens` 600, thinking off, no retry. The log line (`grade-report method= status= error= ms=`) never holds report
+text, feedback, the prompt or the key. `claude-sonnet-5-5` rejects `temperature` (so the
+API default is used) and turns thinking off with `thinking: {"type": "between_tools"}`
+instead of `disabled` (`GRADER_THINKING_OFF` in `src/grade/handler.ts`). Check both when
+changing `GRADER_MODEL`: a rejected setting shows up as `provider_error` in the live check.
 
 ## Environment variables
 

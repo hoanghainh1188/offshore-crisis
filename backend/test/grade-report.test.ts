@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { loadGradeData } from "../src/grade/case-truth.js";
-import { createGradeHandler, GRADER_MAX_OUTPUT_TOKENS, GRADER_TEMPERATURE, type GradeHandlerDeps } from "../src/grade/handler.js";
+import { createGradeHandler, GRADER_MAX_OUTPUT_TOKENS, type GradeHandlerDeps } from "../src/grade/handler.js";
 import type { PromptFiles } from "../src/prompt-loader.js";
 import { BAD_GRADE_BODIES, VALID_GRADE, reportWith } from "./grade-fixtures.js";
 import { ALLOWED_ORIGIN, FakeModel, TEST_CONFIG, json } from "./helpers.js";
@@ -54,7 +54,7 @@ describe("POST /grade-report", () => {
     expect(model.calls).toHaveLength(1);
   });
 
-  it("sends the grader system prompt, schema, token cap and lowest temperature", async () => {
+  it("sends the grader system prompt, schema and token cap, and no temperature", async () => {
     const model = okModel();
     await makeGradeHandler(model).handler(request(VALID_GRADE));
     const call = model.calls[0]!;
@@ -62,8 +62,8 @@ describe("POST /grade-report", () => {
     expect(call.schema).toEqual(TEST_PROMPT.schema);
     expect(call.maxTokens).toBe(600);
     expect(GRADER_MAX_OUTPUT_TOKENS).toBe(600);
-    expect(call.temperature).toBe(GRADER_TEMPERATURE);
-    expect(GRADER_TEMPERATURE).toBe(0);
+    // claude-sonnet-5-5 rejects any temperature, so the API default is the lowest it accepts.
+    expect(call).not.toHaveProperty("temperature");
     expect(call.user).toContain("<case_truth>");
     expect(call.user).toContain(VALID_GRADE.report.immediate_fix);
   });
