@@ -11,9 +11,8 @@ run's Truth Sheet, so talking reveals facts, costs time, and works without any n
 Interacting with an NPC that has dialogue content, or with the Meeting Room Screen for the
 remote client PM, SHALL open the dialogue panel for that NPC, showing the NPC's name and
 role. All five "Wrong Delivery" NPCs (Linh, Trang, Minh, Hana, and Tanaka-san via the
-Meeting Room Screen) SHALL have dialogue content. Interacting with any other object (such
-as the Document Shelf or PC Terminal) SHALL NOT open the dialogue panel. The interaction
-log line for the interacted target SHALL still be written.
+Meeting Room Screen) SHALL have dialogue content. The interaction log line for the
+interacted target SHALL still be written.
 
 #### Scenario: Talk to Linh
 - **WHEN** the player stands next to Linh and presses the interact key
@@ -34,6 +33,10 @@ log line for the interacted target SHALL still be written.
 - **WHEN** the player stands next to the Meeting Room Screen and presses the interact key
 - **THEN** the dialogue panel opens with "Tanaka-san" and "Client PM, Kazegumo Logistics"
   and `[interact] object:meeting_screen "Meeting Room Screen"` is logged
+
+### Requirement: Other objects do not open the panel
+Interacting with any object that is not an NPC or the Meeting Room Screen (such as the
+Document Shelf or PC Terminal) SHALL NOT open the dialogue panel.
 
 #### Scenario: Object
 - **WHEN** the player interacts with the Document Shelf
