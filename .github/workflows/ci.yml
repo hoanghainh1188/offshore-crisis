@@ -1,0 +1,80 @@
+# Checks every PR and every push to main. No secrets: backend tests use a fake model.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      # Includes the data sync test: fails when backend/data/ differs from game/ or prompts/.
+      - run: npm test
+
+  openspec:
+    name: OpenSpec changes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # Active changes only: the main specs still have one known strict warning (npc-dialogue).
+      - run: npx -y @fission-ai/openspec@1.15.0 validate --changes --strict
+
+  godot:
+    name: Godot GUT tests
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: 4.7.2-stable
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -fsSL -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64 ~/godot/godot
+      - name: Import project
+        run: ~/godot/godot --headless --path game --import
+      - name: Run GUT
+        run: |
+          set -o pipefail
+          ~/godot/godot --headless --path game -s addons/gut/gut_cmdln.gd 2>&1 | tee gut.log
+      # GUT skips a test script that no longer parses and still reports green
+      # (ai-failures/2026-11-28-test-script-silently-skipped.md), so fail on that warning.
+      - name: Fail on skipped test scripts
+        run: |
+          if grep -E "does not extend GutTest|Parse Error|SCRIPT ERROR" gut.log; then
+            echo "::error::A test script failed to parse or was skipped by GUT."
+            exit 1
+          fi

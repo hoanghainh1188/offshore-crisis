@@ -183,10 +183,15 @@ curl -i -X POST http://localhost:3000/grade-report \
 
 ## Deploy (Harry)
 
-1. Create a Vercel project with root directory `backend/` (done: `offshore-crisis-backend`,
-   linked with `vercel link`; `backend/.gitignore` keeps `.vercel/` and `.env.local` out of
-   git). Note: without Git integration, the first `vercel deploy` of a new project goes to
-   production, not preview. The Hobby plan allows 3 custom firewall rules but only one
+1. Vercel project `offshore-crisis-backend` (done), connected to this GitHub repo with
+   **Root Directory `backend`** and Node 24. Deploys are automatic:
+   - every push to a PR branch that changes `backend/` gets a **preview** deployment
+     (preview has no API key, so model calls answer `503 not_configured`);
+   - a merge to `main` that changes `backend/` deploys **production**;
+   - pushes that do not touch `backend/` are skipped.
+   Do not use `vercel deploy` from `backend/` any more; with the Root Directory set, the
+   CLI expects to run from the repo root. `backend/.gitignore` keeps `.vercel/` and
+   `.env.local` out of git. The Hobby plan allows 3 custom firewall rules but only one
    rate-limit rule (a second one fails with 402).
 2. Set the environment variables above in the Vercel dashboard. The API key lives only
    there. `backend/data/` is committed; there is no build step that syncs it.
