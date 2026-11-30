@@ -186,12 +186,14 @@ curl -i -X POST http://localhost:3000/grade-report \
 1. Create a Vercel project with root directory `backend/` (done: `offshore-crisis-backend`,
    linked with `vercel link`; `backend/.gitignore` keeps `.vercel/` and `.env.local` out of
    git). Note: without Git integration, the first `vercel deploy` of a new project goes to
-   production, not preview. The Hobby plan allows 3 custom firewall rules with rate limits.
+   production, not preview. The Hobby plan allows 3 custom firewall rules but only one
+   rate-limit rule (a second one fails with 402).
 2. Set the environment variables above in the Vercel dashboard. The API key lives only
    there. `backend/data/` is committed; there is no build step that syncs it.
-3. Add a **Vercel Firewall rate-limit rule** for `/npc-reply` (for example, per IP), and a
-   separate, tighter rule for `/grade-report`: **5 requests per minute per IP** (a run
-   needs at most 2). Check first that the project's plan supports rate-limit rules.
+3. **Vercel Firewall rate limit** (done): one rule, "Rate limit backend", **30 requests per
+   minute per IP**, shared by `/npc-reply`, `/grade-report` and their `/api/...` paths.
+   The Hobby plan allows only one rate-limit rule, so the grader shares the NPC limit
+   (Harry's decision). On a Pro plan, split it and give `/grade-report` 5 per minute.
 4. Set a monthly **spend limit** in the Anthropic console.
 5. Deploy, then run the curl checks above against the production URL with an allowed
    `Origin`.

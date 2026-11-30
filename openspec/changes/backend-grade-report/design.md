@@ -161,10 +161,11 @@ change, and move the prompt work (group 5) into its own change.
 
 - [Free text reaches a stronger model, so a script could use the endpoint as a small LLM
   proxy] → origin rule, 16 KB body, 600-token cap, fixed JSON output with 600-character
-  feedback, provider spend limit, and a separate Vercel rate-limit rule for
-  `/grade-report` of **5 requests per minute per IP** (a run needs at most 2), set by
-  Harry before the deploy gate. The useful output to
-  an abuser is at most 600 characters of feedback per call.
+  feedback, provider spend limit, and a Vercel rate-limit rule set before the deploy
+  gate. The Hobby plan allows only one rate-limit rule, so Harry chose one shared rule:
+  **30 requests per minute per IP** across `/npc-reply` and `/grade-report` (a run needs
+  at most 2 grade calls; 5 per minute for the grader alone needs a Pro plan). The useful
+  output to an abuser is at most 600 characters of feedback per call.
 - [Injection still nudges scores] → escaping, rubric rule, five injection test cases with
   a live pass threshold; the game adds an independent `hid_known_facts` check and a
   keyword fallback.

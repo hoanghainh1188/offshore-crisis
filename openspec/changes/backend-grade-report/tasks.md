@@ -86,7 +86,7 @@
 
 - Size guard (D8): if group 5 is not done by the end of the second session, stop and
   split the prompt work into its own change.
-- Harry: add `GRADER_MODEL`, `GRADER_PROMPT_VERSION`, `GRADER_TIMEOUT_MS` in Vercel, add a
-  separate rate-limit rule for `/grade-report` (5 requests per minute per IP), redeploy.
+- Harry: add `GRADER_MODEL`, `GRADER_PROMPT_VERSION`, `GRADER_TIMEOUT_MS` in Vercel (done),
+  and a rate-limit rule: one shared Vercel rate-limit rule, 30 requests per minute per IP across `/npc-reply` and `/grade-report` (the Hobby plan allows one rate-limit rule; PO decision 2026-11-30) (done), redeploy after merge.
 - Antigravity tests the endpoint against the spec scenarios; then archive and merge.
 - Propose-ready follow-up: implement `game-report-grading` after this change is merged.

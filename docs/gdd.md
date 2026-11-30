@@ -257,7 +257,7 @@ The ending screen shows: the ending, the full hidden truth, what the player miss
 - API keys live only in Vercel environment variables.
 - Two endpoints: `POST /npc-reply` and `POST /grade-report`.
 - `/npc-reply` takes ids only and looks up all text on the server, so the public URL cannot be used as a free LLM proxy. Requests without an allowed `Origin` header are refused.
-- `/grade-report` also takes the run's truth as ids; the four report sections are its only free text, escaped and wrapped as untrusted data. It has its own, tighter rate-limit rule (5 requests per minute per IP).
+- `/grade-report` also takes the run's truth as ids; the four report sections are its only free text, escaped and wrapped as untrusted data. Both endpoints share one Vercel rate-limit rule (30 requests per minute per IP); the Hobby plan allows only one.
 - NPC replies use a small, cheap model. The grader may use a stronger model (one call per run).
 - Per-run call budget (draft: 40 NPC calls + 2 grader calls). Over budget → canned lines.
 - The game's AI settings (backend URL, 8 s timeout, NPC call budget) live in `game/ai/ai_config.tres`. The URL stays empty until the deploy gate is passed. Only the web build can reach the backend for now: native builds send no `Origin` header.

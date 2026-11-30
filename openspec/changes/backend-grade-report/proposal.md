@@ -60,8 +60,8 @@ merged. `main` stays playable: nothing in the game calls `/grade-report` yet.
 Out of scope:
 - Everything in `game/` (moves to `game-report-grading`).
 - Endings and the ending screen (issue #12).
-- Deploying the new endpoint, setting the Vercel env vars and the `/grade-report`
-  rate-limit rule (5 per minute per IP) (Harry; steps are in the tasks).
+- Deploying the new endpoint, setting the Vercel env vars and the rate-limit rule
+  (one shared Vercel rate-limit rule, 30 requests per minute per IP across `/npc-reply` and `/grade-report` (the Hobby plan allows one rate-limit rule; PO decision 2026-11-30)) (Harry; steps are in the tasks).
 - Persistent rate limits or accounts.
 
 ## Capabilities
