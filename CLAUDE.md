@@ -12,6 +12,9 @@
 - Start each session by checking the active change in `openspec/changes/`.
 - Use `/opsx:explore` before proposing when the direction is unclear.
 - After creating a proposal, stop and wait for Harry's approval.
+- Do not run `/opsx:apply` until the PR has a comment "Approved" from Harry posted after the
+  last proposal commit. Approval in chat alone is not enough: if the comment is missing,
+  stop and ask Harry to post it (AGENTS.md §5).
 - End each session with a commit and a 3-line devlog entry in the change notes.
 
 ## Tools
