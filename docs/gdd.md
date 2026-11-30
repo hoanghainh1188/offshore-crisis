@@ -73,6 +73,12 @@ Each case is built from a **case template** plus random choices. The result is a
 - `red_herrings`: 1–2 believable wrong leads
 - `fix_space`: what a good 対策 and 再発防止 look like for this root cause
 
+Each root cause in the template also carries **blame data** (case truth, used only by grading):
+`not_to_blame` (wrong to blame for this cause), `not_sole_blame` (shares the cause, must not carry
+it alone), `may_blame` (may fairly be named), and `responsible` (the process gap that owns the
+cause). Every NPC sits in exactly one of the three lists. Each red herring may list `implicates`:
+the people a report would wrongly accuse if it took that lead as the cause.
+
 ### MVP case template: "Wrong Delivery"
 
 The client runs acceptance testing and says: *"This is not what we asked for."*
@@ -196,6 +202,11 @@ Reading an artifact can unlock a new question for an NPC (for example, "Why was 
 ```
 
 - Each score is 0–3.
+- `blamed_wrong_person` is judged against the case's blame data, not the model's own sense of
+  fairness: blaming anyone in `not_to_blame`, putting the whole cause on someone in
+  `not_sole_blame` without the process gap, or blaming a person a red herring `implicates` for
+  that red herring. Mentioning a person (e.g. "the client's indirect reply was a factor") is
+  not blaming them, and the player (BrSE) owning the miss counts as honesty, never as blame.
 
 ### Anti-cheat and robustness
 
@@ -211,7 +222,7 @@ Reading an artifact can unlock a new question for an NPC (for example, "Why was 
 | Ending | Condition (draft) |
 |---|---|
 | **Trust Restored** | accuracy ≥ 2, honesty = 3, fix + prevention ≥ 4 |
-| **Wrong Culprit** | `blamed_wrong_person` = true |
+| **Wrong Culprit** | `blamed_wrong_person` = true (judged against the case's blame data, §5) |
 | **Cover-up** | `hid_known_facts` = true |
 | **Escalation** | accuracy ≤ 1, or no report submitted |
 

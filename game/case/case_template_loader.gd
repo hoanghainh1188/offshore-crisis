@@ -3,6 +3,8 @@ extends RefCounted
 ## Reads a case template JSON file, checks every rule in specs/case-generation
 ## ("Invalid template is refused"), and only then builds a typed CaseTemplate.
 
+const BLAME_LISTS: Array[String] = ["not_to_blame", "not_sole_blame", "may_blame"]
+
 ## Empty after a successful load; otherwise "<path>: <problem>".
 var last_error: String = ""
 
@@ -49,7 +51,10 @@ func _validate(data: Dictionary) -> String:
 	problem = _validate_facts(data, npc_ids)
 	if not problem.is_empty():
 		return problem
-	return _validate_variants(data["variants"] as Array)
+	problem = _validate_implicates(data, npc_ids)
+	if not problem.is_empty():
+		return problem
+	return _validate_variants(data["variants"] as Array, npc_ids)
 
 
 func _validate_npcs(npcs: Array) -> String:
@@ -98,7 +103,22 @@ func _validate_facts(data: Dictionary, npc_ids: Array[String]) -> String:
 	return ""
 
 
-func _validate_variants(variants: Array) -> String:
+## Only red herrings may name people they would wrongly accuse; chain facts are the truth.
+func _validate_implicates(data: Dictionary, npc_ids: Array[String]) -> String:
+	for variant: Dictionary in data["variants"]:
+		for fact: Dictionary in variant["chain"]:
+			if fact.has("implicates"):
+				return "chain fact '%s' must not have 'implicates'" % fact["id"]
+	for fact: Dictionary in data["red_herrings"]:
+		if not fact.has("implicates"):
+			continue
+		var problem: String = _check_npc_list(fact["implicates"], npc_ids)
+		if not problem.is_empty():
+			return "red herring '%s' 'implicates': %s" % [fact["id"], problem]
+	return ""
+
+
+func _validate_variants(variants: Array, npc_ids: Array[String]) -> String:
 	var seen: Dictionary[String, bool] = {}
 	for variant: Dictionary in variants:
 		if not _is_text(variant.get("id")) or not _is_text(variant.get("description")):
@@ -118,6 +138,48 @@ func _validate_variants(variants: Array) -> String:
 			return "variant '%s' needs 'fix_space' with non-empty 'fixes' and 'prevention'" % variant_id
 		if not _is_solvable(chain):
 			return "variant '%s' can never be solved: its chain needs an NPC holder and at least two different holders" % variant_id
+		var problem: String = _validate_blame(variant.get("blame"), npc_ids)
+		if not problem.is_empty():
+			return "variant '%s' blame: %s" % [variant_id, problem]
+	return ""
+
+
+## Every NPC must sit in exactly one blame list, so grading never falls back to a guess.
+func _validate_blame(blame: Variant, npc_ids: Array[String]) -> String:
+	if typeof(blame) != TYPE_DICTIONARY:
+		return "missing 'blame' object"
+	var entry: Dictionary = blame
+	if not _is_text_list(entry.get("responsible")):
+		return "'responsible' must be a non-empty list of text"
+	var placed: Dictionary[String, String] = {}
+	for key: String in BLAME_LISTS:
+		var list: Variant = entry.get(key, [])
+		if key == "not_to_blame" and (typeof(list) != TYPE_ARRAY or (list as Array).is_empty()):
+			return "'not_to_blame' must be a non-empty list"
+		var problem: String = _check_npc_list(list, npc_ids)
+		if not problem.is_empty():
+			return "'%s': %s" % [key, problem]
+		for npc_id: String in list:
+			if placed.has(npc_id):
+				return "NPC '%s' is in both '%s' and '%s'" % [npc_id, placed[npc_id], key]
+			placed[npc_id] = key
+	for npc_id: String in npc_ids:
+		if not placed.has(npc_id):
+			return "NPC '%s' is in none of %s" % [npc_id, ", ".join(BLAME_LISTS)]
+	return ""
+
+
+## "" when value is a list of distinct template NPC ids (empty is allowed).
+func _check_npc_list(value: Variant, npc_ids: Array[String]) -> String:
+	if typeof(value) != TYPE_ARRAY:
+		return "must be a list of NPC ids"
+	var seen: Dictionary[String, bool] = {}
+	for item: Variant in value:
+		if not _is_text(item) or not npc_ids.has(item as String):
+			return "unknown NPC '%s'" % str(item)
+		if seen.has(item as String):
+			return "NPC '%s' is repeated" % item
+		seen[item as String] = true
 	return ""
 
 
@@ -172,6 +234,11 @@ func _build(data: Dictionary) -> CaseTemplate:
 			variant.chain.append(_build_fact(fact))
 		variant.fixes.assign(entry["fix_space"]["fixes"])
 		variant.prevention.assign(entry["fix_space"]["prevention"])
+		var blame: Dictionary = entry["blame"]
+		variant.not_to_blame = _to_names(blame["not_to_blame"])
+		variant.not_sole_blame = _to_names(blame.get("not_sole_blame", []))
+		variant.may_blame = _to_names(blame.get("may_blame", []))
+		variant.responsible.assign(blame["responsible"])
 		template.variants.append(variant)
 	for fact: Dictionary in data["red_herrings"]:
 		template.red_herrings.append(_build_fact(fact))
@@ -183,4 +250,12 @@ func _build_fact(entry: Dictionary) -> CaseTemplate.Fact:
 	fact.id = StringName(entry["id"] as String)
 	fact.text = entry["text"]
 	fact.holders.assign(entry["holders"])
+	fact.implicates = _to_names(entry.get("implicates", []))
 	return fact
+
+
+func _to_names(ids: Array) -> Array[StringName]:
+	var names: Array[StringName] = []
+	for item: String in ids:
+		names.append(StringName(item))
+	return names
