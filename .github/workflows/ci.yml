@@ -33,15 +33,15 @@ jobs:
       - run: npm test
 
   openspec:
-    name: OpenSpec changes
+    name: OpenSpec
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      # Active changes only: the main specs still have one known strict warning (npc-dialogue).
-      - run: npx -y @fission-ai/openspec@1.15.0 validate --changes --strict
+      # Main specs and active changes, strict.
+      - run: npx -y @fission-ai/openspec@1.15.0 validate --all --strict
 
   godot:
     name: Godot GUT tests
