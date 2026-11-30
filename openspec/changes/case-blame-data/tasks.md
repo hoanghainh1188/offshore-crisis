@@ -5,7 +5,8 @@
 - [ ] 1.1 Add a `blame` object to `game/tests/fixtures/case/valid_minimal.json` and to every
   other fixture that should fail for its own reason only; extend
   `test_valid_minimal_template_loads_into_typed_objects` to assert the typed
-  `not_to_blame`, `not_sole_blame`, `responsible` and red herring `implicates` values.
+  `not_to_blame`, `not_sole_blame`, `may_blame`, `responsible` and red herring `implicates`
+  values (the minimal fixture classifies every NPC, with at least one in `may_blame`).
   Verify: the test fails on the current loader.
 - [ ] 1.2 Add broken fixtures and tests in `test_case_template_loader.gd`: variant without
   `blame`, empty `not_to_blame`, empty `responsible`, unknown NPC in `not_to_blame`,
