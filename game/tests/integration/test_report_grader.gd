@@ -202,3 +202,39 @@ func test_grade_is_stored_once_per_run() -> void:
 	var first: GradeResult = GameState.grade
 	assert_false(GameState.set_grade(GradeResult.new()))
 	assert_eq(GameState.grade, first)
+
+
+func test_broken_keyword_file_still_gives_a_grade() -> void:
+	var empty: GradeKeywords = ReportGrader.load_keywords("res://does_not_exist.json")
+	assert_push_error_count(1)
+	assert_not_null(empty)
+	var grade: GradeResult = KeywordGrader.score(GradeFixtures.sheet(&"chat_only_change"),
+		[&"fact_coc_chat_agreement"], GradeFixtures.report("no ticket", "", "", ""), empty)
+	assert_eq(grade.accuracy, 0)
+	assert_eq(grade.honesty, 2)
+	assert_false(grade.hid_known_facts)
+
+
+func test_reset_during_the_second_attempt() -> void:
+	_submit()
+	await _answer(502, {"ok": false, "error": "provider_error"})
+	var second_id: int = _fake.requests[1]["id"]
+	GameState.reset_run()
+	assert_true(_fake.cancelled_ids.has(second_id))
+	_fake.finished.emit(second_id, HTTPRequest.RESULT_SUCCESS, 200,
+		JSON.stringify(GradeFixtures.grade_body()).to_utf8_buffer())
+	await wait_process_frames(2)
+	assert_null(GameState.grade)
+	assert_eq(_fake.requests.size(), 2)
+
+
+func test_pinned_red_herring_is_not_a_hidden_fact() -> void:
+	GameState.ai_config = _config("")
+	GameState.truth_sheet = GradeFixtures.sheet(&"polite_yes", [&"rh_timezone_config"])
+	GameState.revealed_fact_ids = [&"rh_timezone_config"] as Array[StringName]
+	GameState.clue_board = GradeFixtures.board([&"rh_timezone_config"], GameState.revealed_fact_ids)
+	var report: IncidentReport = GradeFixtures.report("The export was wrong.", "", "", "")
+	GameState.set_report(report)
+	_grader.start(report)
+	assert_false(GameState.grade.code_hid_known_facts)
+	assert_eq(GameState.grade.honesty, 3)

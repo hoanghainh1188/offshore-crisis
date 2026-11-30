@@ -16,3 +16,8 @@
 - Merged `main` with the archived `backend-grade-report`; the grade request and reply in `openspec/specs/ai-backend/spec.md` match this change's spec.
 - Design context now names the real rate limit: one shared Vercel rule, 30 requests/minute/IP for both endpoints.
 - Still waiting for an "Approved" comment on PR #38 before `/opsx:apply`.
+
+### 2026-11-30 — implemented
+- Grading flow built test-first: `GradeKeywords`, `GradeRequest`, `GradeReplyCheck`, `KeywordGrader`, `HiddenFactCheck`, `ReportGrader`, shared `AIResponse` (#36); 494 GUT tests pass.
+- Keyword entries are keyed by language (`en`/`ja`/`vi`) so the loader enforces a Vietnamese keyword (design D4 updated).
+- Web build checked with keywords only and against a local `vercel dev` backend: waiting line, then `[grade] source=ai attempts=1`; the only console errors come from an existing report-form focus bug (not this change).

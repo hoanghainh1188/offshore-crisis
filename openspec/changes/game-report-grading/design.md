@@ -66,12 +66,12 @@ NPC budget (GDD §13: "+ 2 grader calls").
 ```json
 {
   "fallback_feedback": "The client could not read your report in detail today. This score comes from the key points it found.",
-  "facts": { "fact_lit_ticket_calendar": ["calendar month", "OC-142"], "...": [] },
-  "fixes": { "lost_in_translation": [["closing period", "20th"], ["re-run acceptance", "accounting"]] },
-  "prevention": { "lost_in_translation": [["glossary"], ["to confirm", "block"]] }
+  "facts": { "fact_lit_ticket_calendar": { "en": ["calendar month", "OC-142"], "ja": ["暦月"], "vi": ["tháng dương lịch"] } },
+  "fixes": { "lost_in_translation": [{ "en": ["closing period"], "ja": ["締め日"], "vi": ["kỳ chốt"] }, "..."] },
+  "prevention": { "lost_in_translation": [{ "en": ["glossary"], "ja": ["用語集"], "vi": ["thuật ngữ"] }, "..."] }
 }
 ```
-Lists are indexed like `fix_space.fixes` / `prevention` in the template. Matching:
+Each entry is keyed by language so the loader can require a non-empty `vi` list. Lists are indexed like `fix_space.fixes` / `prevention` in the template. Matching:
 `text.to_lower().contains(keyword.to_lower())` over the section text; Japanese keywords
 (月次締め, はい) work as plain substrings. Every fact and item also has at least one
 Vietnamese keyword (e.g. "kỳ chốt", "chưa xác nhận", "không tạo ticket"), because PR #37

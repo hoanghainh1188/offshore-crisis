@@ -56,14 +56,14 @@ Start only after `backend-grade-report` is merged into `main`.
   in your report." on `grade_ready`; Submit nothing shows its line at once and sends no
   request; the clock does not move. Wire `Run` → `ReportGrader` → `MeetingPlaceholder`
   by signals. Verify GUT passes.
-- [ ] 4.2 Export the web build and play one run to the meeting with `grade_url` empty and
+- [x] 4.2 Export the web build and play one run to the meeting with `grade_url` empty and
   once pointed at a local backend (`npx vercel dev` in `backend/`, origin
   `http://localhost:8060` allowed). Verify no errors
   in the console and the `[grade]` log line appears.
 
 ## 5. Docs
 
-- [ ] 5.1 Update `docs/gdd.md` §10 (retry rule, keyword scoring, flags only from the AI
+- [x] 5.1 Update `docs/gdd.md` §10 (retry rule, keyword scoring, flags only from the AI
   grade; replace "`hid_known_facts` is also checked by code" with the tuning-only code
   check) and add the keyword file to `playtest/tuning-log.md` notes. Verify the GDD
   matches the `report-grading` spec.

@@ -106,8 +106,14 @@ func _log(line: String) -> void:
 	logged.emit(line)
 
 
-## Loaded once; the file is checked by GUT, so a load failure here is a shipped-data bug.
+## Loaded once. GUT checks the shipped file; if it still fails to load, grading goes on with
+## no keywords (zero keyword scores) so the player is never stuck waiting for a grade.
 static func keywords() -> GradeKeywords:
 	if _keywords == null:
-		_keywords = GradeKeywords.load_from(GradeKeywords.DEFAULT_PATH)
+		_keywords = load_keywords(GradeKeywords.DEFAULT_PATH)
 	return _keywords
+
+
+static func load_keywords(path: String) -> GradeKeywords:
+	var loaded: GradeKeywords = GradeKeywords.load_from(path)
+	return loaded if loaded != null else GradeKeywords.new()

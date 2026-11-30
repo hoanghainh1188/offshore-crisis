@@ -63,6 +63,9 @@ func _on_report_chosen(report: IncidentReport) -> void:
 
 
 func _show_meeting(report: IncidentReport) -> void:
+	# The run may have been reset in the frame before this deferred call.
+	if GameState.report != report:
+		return
 	var meeting: MeetingPlaceholder = MEETING_SCENE.instantiate() as MeetingPlaceholder
 	_show(meeting)
 	if not report.submitted:
