@@ -11,3 +11,8 @@
 - PO decision, option A: ending flags come only from the AI grade; a keyword grade sets both flags false. The code check stays as `code_hid_known_facts` in the grade and log, for tuning only.
 - One omission, one penalty in the fallback (`honesty` only); Vietnamese keywords added so a correct Vietnamese report survives the fallback (PR #37 D7).
 - Folded #36 in: non-200 replies keep the backend error code (`http_502:bad_model_output`) for NPC replies and grading; merged `main` (case-blame-data, revised PR #37 context).
+
+### 2026-11-30 — main synced after PR #37
+- Merged `main` with the archived `backend-grade-report`; the grade request and reply in `openspec/specs/ai-backend/spec.md` match this change's spec.
+- Design context now names the real rate limit: one shared Vercel rule, 30 requests/minute/IP for both endpoints.
+- Still waiting for an "Approved" comment on PR #38 before `/opsx:apply`.

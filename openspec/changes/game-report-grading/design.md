@@ -9,13 +9,14 @@
   `revealed_fact_ids` (reveal order) and a `TruthSheet` (`root_cause_id`, `chain`,
   `red_herrings`, `fixes`, `prevention`). `ClueBoardState` holds pins in pin order.
 - `Run` swaps screens: report form → `MeetingPlaceholder.show_choice(report)`.
-- `backend-grade-report` defines the server contract and returns
+- `backend-grade-report` (merged in PR #37, archived) defines the server contract and returns
   `{ ok, grade | error }`. The backend already makes one model call per request. Its
   revised design (PR #37) puts the case blame data from `case-blame-data` (#40) in the
   grader prompt, defines `blamed_wrong_person` from that data and `hid_known_facts` as
   "contradicted, or core information missing from both 事象 and 原因; brevity is not
   hiding", runs the grader at the lowest temperature, holds flag cases to 3/3 live passes,
-  and puts a 5 requests/minute/IP rate rule on `/grade-report`.
+  and is rate-limited by one Vercel Firewall rule (30 requests/minute/IP) shared with
+  `/npc-reply`, because the Hobby plan allows only one rule.
 - `NpcReplyResult.from_response` returns `http_<status>` before reading the body, so the
   backend's error code is lost on every non-200 reply (#36). This change touches the same
   mapping, so it fixes #36 here.
