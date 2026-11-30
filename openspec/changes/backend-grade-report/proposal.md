@@ -24,7 +24,9 @@ merged. `main` stays playable: nothing in the game calls `/grade-report` yet.
   `template_id`, `variant_id` (the run's root cause), `red_herring_ids`,
   `revealed_fact_ids`, `pinned_fact_ids` and `report` (the four section strings). The
   backend looks up the root cause description, the chain fact texts, the red herring
-  texts and the fix space from its copy of the case template.
+  texts, the fix space and the case blame data (`not_to_blame`, `not_sole_blame`,
+  `may_blame`, `responsible`, red herring `implicates`, from #40) from its copy of the
+  case template.
 - **Strict input checks, no model call on a bad request:** unknown or mismatched ids,
   pinned facts that were not revealed, duplicates, a missing or extra field, a section
   longer than the game's per-section limit, a body over the size cap, or an all-empty
@@ -38,22 +40,28 @@ merged. `main` stays playable: nothing in the game calls `/grade-report` yet.
   `hid_known_facts` (booleans) and `feedback` (1–600 characters). Anything else is a
   `502 bad_model_output`. The backend makes one model call per request; the game owns the
   single retry.
+- **Ending flags come from case data, not the model's guess.** `blamed_wrong_person`
+  follows the blame data (mentioning a person is not blame; the player owning the miss
+  never counts). `hid_known_facts` fires only on a contradicted pinned fact or one whose
+  core information is missing from both 事象 and 原因; brevity is not hiding, and one
+  omission is not punished twice.
 - **Grader settings in env vars:** `GRADER_MODEL` (a stronger model than NPC replies),
   `GRADER_PROMPT_VERSION`, `GRADER_TIMEOUT_MS`. `.env.example` is updated.
 - **Versioned prompt** in `prompts/grader/v1/` (`system.md`, `schema.json`, rubric) with a
-  test set in `prompts/grader/v1/tests/`: good reports for each root cause, weak reports,
-  wrong-culprit reports, a report that hides a pinned fact, and prompt-injection reports.
-  Each case states the expected score ranges and flags. An offline check runs in
-  `npm test`; the live check (`npm run prompt-test -- grader`) runs each case 3 times
-  against the real model with a pass threshold.
+  test set in `prompts/grader/v1/tests/` (19+ cases): good reports for each root cause,
+  weak, wrong-culprit (built on the blame data), hidden-fact, concise-but-correct, fair
+  blame (mentioning the client, the player owning the miss), a non-English report, and
+  five prompt-injection reports including a full-width fake tag. Each case states the
+  expected score ranges and flags. An offline check runs in `npm test`; the live check
+  (`npm run prompt-test -- grader`) runs each case 3 times; flag cases must pass 3/3.
 - **Data sync covers the new inputs:** `game/report/report_form.json` (the per-section
   limit) and `prompts/grader/` are copied into `backend/data/` and guarded by the sync test.
 
 Out of scope:
 - Everything in `game/` (moves to `game-report-grading`).
 - Endings and the ending screen (issue #12).
-- Deploying the new endpoint and setting the Vercel env vars (Harry; steps are in the
-  tasks).
+- Deploying the new endpoint, setting the Vercel env vars and the `/grade-report`
+  rate-limit rule (5 per minute per IP) (Harry; steps are in the tasks).
 - Persistent rate limits or accounts.
 
 ## Capabilities

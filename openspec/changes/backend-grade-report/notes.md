@@ -5,3 +5,9 @@
 - Split issue #11 per PO decision: this change is the server side (`/grade-report`, grader prompt v1, test set); `game-report-grading` is the game side.
 - Request is truth ids (`variant_id`, `red_herring_ids`, revealed/pinned ids) plus the four report sections as the only free text; sections are escaped and wrapped as untrusted data.
 - `openspec validate --strict` passes; waiting for Harry's approval before `/opsx:apply`.
+
+## 2026-11-30 — Revision after PR #37 review and #40
+
+- Blame data from #40 goes into `<case_truth>`; `blamed_wrong_person` follows it (mentioning is not blaming, the player owning the miss never counts); `hid_known_facts` only on contradiction or missing core info, one omission one penalty.
+- Test set grows to 19+ cases (concise_good, fair_blame, non_english, full-width fake tag); flag cases must pass 3/3; grader runs at the lowest temperature.
+- Decided: a non-English report is graded on content without penalty (D7, Harry may reverse); 5/min/IP rate rule and a size stop rule (D8).
