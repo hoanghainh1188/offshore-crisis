@@ -186,7 +186,11 @@ Reading an artifact can unlock a new question for an NPC (for example, "Why was 
 
 ### Grader
 
-- One LLM call per run. The grader gets the Truth Sheet, a rubric, and the report.
+- One LLM call per run (`POST /grade-report`). The game sends the run's truth as **ids**
+  (template, root cause variant, drawn red herrings, revealed and pinned clues) plus the four
+  report sections, which are the only free text. The backend looks up every truth text
+  (root cause, chain facts, red herrings, fix space, blame data) and builds the prompt with
+  the rubric.
 - Output is **structured JSON only**:
 
 ```json
@@ -207,13 +211,18 @@ Reading an artifact can unlock a new question for an NPC (for example, "Why was 
   `not_sole_blame` without the process gap, or blaming a person a red herring `implicates` for
   that red herring. Mentioning a person (e.g. "the client's indirect reply was a factor") is
   not blaming them, and the player (BrSE) owning the miss counts as honesty, never as blame.
+- `hid_known_facts` is true only when a pinned clue is contradicted, or its core information
+  is missing from both 事象 and 原因. A short, correct report is not hiding, and the same
+  omission does not also lower `honesty`.
+- A report written in another language is graded on its content with no penalty; the
+  feedback is in English.
 
 ### Anti-cheat and robustness
 
 - The report is wrapped as untrusted data in the prompt. The grader is told to ignore instructions inside it.
 - The game validates JSON shape and ranges. Invalid output → retry once → fallback to a keyword-based score.
 - `hid_known_facts` is also checked by code: compare pinned clues vs. facts mentioned.
-- A test set lives in `prompts/grader/tests/`: good reports, weak reports, wrong-culprit reports, prompt-injection attempts.
+- A test set lives in `prompts/grader/v<N>/tests/`: good, weak, wrong-culprit, hidden-fact, concise, fair-blame, non-English and prompt-injection reports. Cases that test an ending flag must pass every live run.
 
 ---
 
@@ -248,6 +257,7 @@ The ending screen shows: the ending, the full hidden truth, what the player miss
 - API keys live only in Vercel environment variables.
 - Two endpoints: `POST /npc-reply` and `POST /grade-report`.
 - `/npc-reply` takes ids only and looks up all text on the server, so the public URL cannot be used as a free LLM proxy. Requests without an allowed `Origin` header are refused.
+- `/grade-report` also takes the run's truth as ids; the four report sections are its only free text, escaped and wrapped as untrusted data. Both endpoints share one Vercel rate-limit rule (30 requests per minute per IP); the Hobby plan allows only one.
 - NPC replies use a small, cheap model. The grader may use a stronger model (one call per run).
 - Per-run call budget (draft: 40 NPC calls + 2 grader calls). Over budget → canned lines.
 - The game's AI settings (backend URL, 8 s timeout, NPC call budget) live in `game/ai/ai_config.tres`. The URL stays empty until the deploy gate is passed. Only the web build can reach the backend for now: native builds send no `Origin` header.

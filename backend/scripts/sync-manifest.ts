@@ -12,7 +12,9 @@ export const DATA_DIR = join(BACKEND_DIR, "data");
 const SOURCES = [
   "game/dialogue/dialogue_offline.json",
   "game/case/templates",
+  "game/report/report_form.json",
   "prompts/npc-reply",
+  "prompts/grader",
 ] as const;
 
 export interface SyncPair {

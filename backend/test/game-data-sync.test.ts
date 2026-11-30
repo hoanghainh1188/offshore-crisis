@@ -5,11 +5,13 @@ import { listCopies, listSyncPairs } from "../scripts/sync-manifest.js";
 describe("backend/data is in sync with the repo", () => {
   const pairs = listSyncPairs();
 
-  it("covers the dialogue file, the case templates and the prompt", () => {
+  it("covers the dialogue file, the case templates, the report form and the prompts", () => {
     const paths = pairs.map((p) => p.relPath);
     expect(paths).toContain("game/dialogue/dialogue_offline.json");
     expect(paths.some((p) => p.startsWith("game/case/templates/"))).toBe(true);
     expect(paths.some((p) => p.startsWith("prompts/npc-reply/"))).toBe(true);
+    expect(paths).toContain("game/report/report_form.json");
+    expect(paths.some((p) => p.startsWith("prompts/grader/"))).toBe(true);
   });
 
   for (const pair of pairs) {
