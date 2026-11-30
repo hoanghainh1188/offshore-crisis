@@ -5,3 +5,9 @@
 - Part 2 of issue #11; implement only after `backend-grade-report` is merged.
 - PO decision: stored `hid_known_facts` = grader value OR code check (pinned chain fact not mentioned); retry once except on 4xx; keyword fallback from `game/report/grade_keywords.json`.
 - `openspec validate --strict` passes; waiting for Harry's approval.
+
+## 2026-11-30 — Revision after PR #38 review
+
+- PO decision, option A: ending flags come only from the AI grade; a keyword grade sets both flags false. The code check stays as `code_hid_known_facts` in the grade and log, for tuning only.
+- One omission, one penalty in the fallback (`honesty` only); Vietnamese keywords added so a correct Vietnamese report survives the fallback (PR #37 D7).
+- Folded #36 in: non-200 replies keep the backend error code (`http_502:bad_model_output`) for NPC replies and grading; merged `main` (case-blame-data, revised PR #37 context).

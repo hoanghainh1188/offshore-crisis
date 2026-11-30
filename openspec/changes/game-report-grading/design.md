@@ -10,7 +10,15 @@
   `red_herrings`, `fixes`, `prevention`). `ClueBoardState` holds pins in pin order.
 - `Run` swaps screens: report form → `MeetingPlaceholder.show_choice(report)`.
 - `backend-grade-report` defines the server contract and returns
-  `{ ok, grade | error }`. The backend already makes one model call per request.
+  `{ ok, grade | error }`. The backend already makes one model call per request. Its
+  revised design (PR #37) puts the case blame data from `case-blame-data` (#40) in the
+  grader prompt, defines `blamed_wrong_person` from that data and `hid_known_facts` as
+  "contradicted, or core information missing from both 事象 and 原因; brevity is not
+  hiding", runs the grader at the lowest temperature, holds flag cases to 3/3 live passes,
+  and puts a 5 requests/minute/IP rate rule on `/grade-report`.
+- `NpcReplyResult.from_response` returns `http_<status>` before reading the body, so the
+  backend's error code is lost on every non-200 reply (#36). This change touches the same
+  mapping, so it fixes #36 here.
 - Allowed Autoloads: `GameState`, `EventBus`, `AIClient` only.
 
 ## Goals / Non-Goals
@@ -44,9 +52,12 @@ checked on the stripped string (1–600).
 
 ### D3. Retry rule
 Failure codes reuse `NpcReplyResult` style: `network`, `timeout`, `http_<status>`,
-`bad_json`, `bad_shape`, `server_<code>`. Retry when the code is `network`, `timeout`,
-`bad_json`, `bad_shape` or the status is ≥ 500; never for 4xx (the same body will be
-rejected again). Hard cap: 2 sends per run, counted in `ReportGrader`, independent of the
+`http_<status>:<error>` (#36: a non-200 body is still read, and a known backend `error`
+code is kept, e.g. `http_502:bad_model_output` vs `http_502:provider_error`), `bad_json`,
+`bad_shape`. The parsing lives in one shared helper used by both `NpcReplyResult` and the
+grade result, so NPC fallback logs gain the same detail. Retry when the code is
+`network`, `timeout`, `bad_json`, `bad_shape` or the status part is ≥ 500; never for 4xx
+(the same body will be rejected again; this also covers a 429 from the rate rule). Hard cap: 2 sends per run, counted in `ReportGrader`, independent of the
 NPC budget (GDD §13: "+ 2 grader calls").
 
 ### D4. Keyword data and matching
@@ -61,17 +72,32 @@ NPC budget (GDD §13: "+ 2 grader calls").
 ```
 Lists are indexed like `fix_space.fixes` / `prevention` in the template. Matching:
 `text.to_lower().contains(keyword.to_lower())` over the section text; Japanese keywords
-(月次締め, はい) work as plain substrings. Keywords are balance data: edits are logged in
+(月次締め, はい) work as plain substrings. Every fact and item also has at least one
+Vietnamese keyword (e.g. "kỳ chốt", "chưa xác nhận", "không tạo ticket"), because PR #37
+D7 grades a non-English report on its content; without them a correct Vietnamese report
+would score near 0 in the fallback and land in Escalation. `to_lower()` handles
+Vietnamese capitals; keywords are written in NFC, and diacritic-free spellings ("ky
+chot") are added for the main facts since players often type without accents. The font
+gap for Vietnamese in the web build is #42, not this change. Keywords are balance data: edits are logged in
 `playtest/tuning-log.md`, no change needed.
 
-### D5. hid_known_facts
-`code_hid = any(pinned ∩ chain ids, not mentioned in any section)`. Stored grade holds
-`hid_known_facts = ai_hid or code_hid`, plus `ai_hid_known_facts` (null for keywords) and
-`code_hid_known_facts`. For a keyword grade, `hid_known_facts = code_hid`.
-- Why OR: an injected report can make the grader say false; code cannot be talked out of
-  it. The grader can still flag softening that keyword matching misses (Harry's decision).
-- Trade-off: a player who explains a pinned fact in words with no keyword is flagged.
-  Mitigated by generous keyword lists; tuned in playtests.
+### D5. Ending flags: AI only (PO decision, option A)
+| Source | stored `hid_known_facts` | stored `blamed_wrong_person` |
+|---|---|---|
+| `ai` | the grader's value | the grader's value |
+| `keywords` | `false` | `false` |
+
+- The keyword fallback is a degraded mode and never leads to a flag ending (Cover-up,
+  Wrong Culprit), only to a score-based one. Keyword matching cannot tell brevity from
+  hiding, nor mentioning from blaming.
+- `code_hid = any(pinned ∩ chain ids, matching none of its keywords)` is still computed,
+  stored as `code_hid_known_facts` and logged (`code_hid=`), so playtests can compare it
+  with the grader and tune the keyword lists. It changes no stored flag.
+- One omission, one penalty: in a keyword grade the omission lowers `honesty` only.
+- *Previous rule* (stored flag = AI OR code check) is dropped: a short correct report
+  using other words than the keyword list got Cover-up and the AI could not clear it.
+  Injection resistance no longer needs it: PR #37's five injection cases expect
+  `accuracy ≤ 1`, so an injected report lands in Escalation anyway.
 
 ### D6. Run reset and late replies
 `ReportGrader` keeps the current request id and a run token from `GameState`. On reset it
@@ -90,6 +116,11 @@ so `main` uses keyword scoring until then.
 - [Keyword scoring is crude] → only a fallback; endings for keyword grades are still
   reachable; noted in feedback line.
 - [Client can lie about its own run] → accepted; no leaderboard.
+- [Retrying `bad_model_output` at the lowest temperature often gives a similar answer] →
+  accepted: the 2-request cap bounds the cost, and the keyword fallback follows.
+- [A player who knows the fallback sets no flags could try to force it] → the game sends
+  only valid requests, so a 4xx needs a modified client; that player only loses the AI
+  feedback and gets a score-based ending. Accepted.
 
 ## Migration Plan
 
