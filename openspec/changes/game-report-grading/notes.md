@@ -21,3 +21,8 @@
 - Grading flow built test-first: `GradeKeywords`, `GradeRequest`, `GradeReplyCheck`, `KeywordGrader`, `HiddenFactCheck`, `ReportGrader`, shared `AIResponse` (#36); 494 GUT tests pass.
 - Keyword entries are keyed by language (`en`/`ja`/`vi`) so the loader enforces a Vietnamese keyword (design D4 updated).
 - Web build checked with keywords only and against a local `vercel dev` backend: waiting line, then `[grade] source=ai attempts=1`; the only console errors come from an existing report-form focus bug (not this change).
+
+### 2026-12-01 — report form focus error fixed (PO: fix in PR #38)
+- A key press while a button had focus logged "Attempted to use 'has' ... into a TypedArray" from `report_form.gd`; the check now tests `focused is TextEdit` first.
+- New GUT test `test_key_press_on_a_button_logs_no_error` asserts zero engine errors; it failed before the fix.
+- Full suite: 59 scripts, 498 tests pass.

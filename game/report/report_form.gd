@@ -74,7 +74,8 @@ func _input(event: InputEvent) -> void:
 		if not MODIFIER_KEYS.has(key.keycode):
 			_typing_armed = true
 	var focused: Control = get_viewport().gui_get_focus_owner()
-	if not _edits.values().has(focused):
+	# values() is typed Array[TextEdit]: has() on a Button logs an engine error, so check the type first.
+	if not focused is TextEdit or not _edits.values().has(focused):
 		return
 	# TextEdit would insert a tab; on this form Tab moves between fields instead.
 	if key.is_action_pressed(&"ui_focus_next", true, true) or key.is_action_pressed(&"ui_focus_prev", true, true):
