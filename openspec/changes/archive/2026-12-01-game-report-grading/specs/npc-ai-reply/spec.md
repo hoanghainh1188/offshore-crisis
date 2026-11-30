@@ -4,11 +4,9 @@
 The game SHALL show the pre-written answer when the request fails for any reason: network
 error, timeout, non-200 status, body that is not JSON, `ok: false`, or a failed reply
 check. Each fallback SHALL log one line `[ai] fallback <npc_id> <question_id>
-reason=<code>` and SHALL NOT log the reply text or the request body. `<code>` SHALL be a
-code the game knows; any other error string from the server SHALL be logged as
-`unknown_error`. For a non-200 status the game SHALL still read the body: when it is JSON
-with a known backend `error` code, `<code>` SHALL be `http_<status>:<error>`; otherwise
-`http_<status>`.
+reason=<code>`, without the reply text or request body. A non-200 reply with a known
+backend `error` code SHALL log `http_<status>:<error>`, any other non-200 reply
+`http_<status>`; an unknown error string at 200 SHALL log `unknown_error`.
 
 #### Scenario: Backend returns 503
 - **WHEN** the backend answers HTTP 503 with body `{"ok":false,"error":"not_configured"}`

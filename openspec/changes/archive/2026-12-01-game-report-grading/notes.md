@@ -26,3 +26,8 @@
 - A key press while a button had focus logged "Attempted to use 'has' ... into a TypedArray" from `report_form.gd`; the check now tests `focused is TextEdit` first.
 - New GUT test `test_key_press_on_a_button_logs_no_error` asserts zero engine errors; it failed before the fix.
 - Full suite: 59 scripts, 498 tests pass.
+
+### 2026-12-01 — QA passed, archived
+- Antigravity QA PASS on `c88e58e` (`playtest/qa-game-report-grading.md`): 34/34 scenarios, 498 GUT tests, web export clean.
+- Synced specs: new `report-grading`; `incident-report` and `npc-ai-reply` requirements replaced. The `npc-ai-reply` fallback text was tightened (same rules) to stay under the 500-character strict limit.
+- QA's non-blocking note (`ReportGrader._on_run_reset` keeps `_attempts`/`_body`) left as is: one grader per run, so it cannot trigger.
