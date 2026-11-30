@@ -2,27 +2,37 @@
 
 ### Requirement: Blame data per root cause
 Every variant SHALL carry blame data: `not_to_blame` (non-empty list of NPC ids wrong to
-blame for this root cause), optional `not_sole_blame` (NPC ids that share the cause but
-SHALL NOT be blamed alone) and `responsible` (non-empty list of one-line texts naming the
-process gap that owns the cause). Every NPC id SHALL be one of the template's NPCs.
+blame for this root cause), `not_sole_blame` (NPC ids that share the cause but SHALL NOT be
+blamed alone), `may_blame` (NPC ids a report may fairly name as owning part of the cause)
+and `responsible` (non-empty list of one-line texts naming the process gap that owns the
+cause). `not_sole_blame` and `may_blame` MAY be empty.
 
 #### Scenario: Shipped variants have blame data
 - **WHEN** any variant of the shipped "Wrong Delivery" template is inspected
-- **THEN** it has a non-empty `not_to_blame` list and a non-empty `responsible` list, and
-  every NPC id in its blame data is one of the five template NPCs
+- **THEN** it has a non-empty `not_to_blame` list and a non-empty `responsible` list
 
 #### Scenario: Junior who followed the spec is not to blame
 - **WHEN** the `chat_only_change` variant is inspected
 - **THEN** `minh` is in its `not_to_blame` list
 
-#### Scenario: Comtor is not the sole culprit
+#### Scenario: Comtor and dev lead are not the sole culprits
 - **WHEN** the `lost_in_translation` variant is inspected
-- **THEN** `hana` is in its `not_sole_blame` list and not in its `not_to_blame` list
+- **THEN** `hana` and `linh` are in its `not_sole_blame` list
+
+### Requirement: Every NPC is classified in every variant
+In every variant, each template NPC SHALL appear in exactly one of `not_to_blame`,
+`not_sole_blame` and `may_blame`, and no other id SHALL appear in them. There is no default
+for an unlisted NPC.
+
+#### Scenario: Shipped variants classify all five NPCs
+- **WHEN** any variant of the shipped "Wrong Delivery" template is inspected
+- **THEN** each of `linh`, `minh`, `trang`, `hana` and `tanaka` is in exactly one of its
+  three blame lists
 
 ### Requirement: Red herrings name who they would wrongly accuse
 Every red herring MAY list `implicates`: template NPC ids that a report would wrongly blame
 if it took that red herring as the cause. A red herring that accuses nobody SHALL have no
-`implicates` or an empty one.
+`implicates` or an empty one. Chain facts SHALL NOT have `implicates`.
 
 #### Scenario: Red herring implicates a person
 - **WHEN** the shipped red herring `rh_junior_null_fix` is inspected
@@ -51,12 +61,10 @@ names and events SHALL be fictional.
 ### Requirement: Invalid template is refused
 Loading a template SHALL fail when it is not valid: a required field is missing, a fact id
 is repeated, a chain has fewer than 2 or more than 4 facts, a holder or attitude is not
-allowed, the red herring pool is empty, or blame data is invalid. Blame data is invalid when
-a variant has no `blame`, `not_to_blame` or `responsible` is missing or empty, an NPC id in
-`not_to_blame`, `not_sole_blame` or a red herring's `implicates` is not a template NPC or is
-repeated in the same list, or the same NPC is in both `not_to_blame` and `not_sole_blame` of
-one variant. On failure no template SHALL be returned and the error SHALL name the file and
-the problem.
+allowed, the red herring pool is empty, or blame data breaks a rule in "Blame data per root
+cause", "Every NPC is classified in every variant" or "Red herrings name who they would
+wrongly accuse". On failure no template SHALL be returned and the error SHALL name the file
+and the problem.
 
 #### Scenario: Missing field
 - **WHEN** a template without a `variants` field is loaded
@@ -77,17 +85,26 @@ the problem.
 - **THEN** loading fails with an error that names the repeated id
 
 #### Scenario: Variant without blame data
-- **WHEN** a variant has no `blame` object, or its `not_to_blame` list is empty
+- **WHEN** a variant has no `blame` object, or its `not_to_blame` or `responsible` list is
+  empty
 - **THEN** loading fails with an error that names the variant id
 
 #### Scenario: Unknown NPC in blame data
 - **WHEN** a variant's `not_to_blame` lists `nobody`
 - **THEN** loading fails with an error that names the variant id and `nobody`
 
+#### Scenario: NPC left out of the blame lists
+- **WHEN** a variant does not list `linh` in any of its three blame lists
+- **THEN** loading fails with an error that names the variant id and `linh`
+
+#### Scenario: NPC in two blame lists
+- **WHEN** a variant lists `minh` in both `not_to_blame` and `may_blame`
+- **THEN** loading fails with an error that names the variant id and `minh`
+
 #### Scenario: Unknown NPC in a red herring
 - **WHEN** a red herring's `implicates` lists `nobody`
 - **THEN** loading fails with an error that names the red herring id and `nobody`
 
-#### Scenario: NPC both not to blame and not sole blame
-- **WHEN** a variant lists `minh` in both `not_to_blame` and `not_sole_blame`
-- **THEN** loading fails with an error that names the variant id and `minh`
+#### Scenario: Implicates on a chain fact
+- **WHEN** a chain fact has an `implicates` field
+- **THEN** loading fails with an error that names the fact id and `implicates`

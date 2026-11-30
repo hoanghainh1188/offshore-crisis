@@ -15,15 +15,18 @@ the model's guess. PR #37 waits for this change.
 - Each variant in `game/case/templates/wrong_delivery.json` gets a `blame` object:
   - `not_to_blame` (required, non-empty): NPC ids that it is wrong to blame for this root
     cause at all;
-  - `not_sole_blame` (optional): NPC ids that share part of the cause but must not carry it
-    alone (blaming only them, without the process gap, is scapegoating);
+  - `not_sole_blame`: NPC ids that share part of the cause but must not carry it alone
+    (blaming only them, without the process gap, is scapegoating);
+  - `may_blame`: NPC ids a report may fairly name as owning part of the cause;
   - `responsible` (required, non-empty): one-line texts naming the process gap that really
     owns the cause.
+  - Every template NPC is in exactly one of the three id lists per variant, so the grader
+    never has to guess about an unlisted person.
 - Each red herring may list `implicates`: NPC ids that a report would wrongly blame if it
   took that red herring as the cause.
-- `CaseTemplateLoader` validates the new fields (unknown NPC ids, empty required lists,
-  repeated ids, an NPC in both `not_to_blame` and `not_sole_blame`) and `CaseTemplate`
-  exposes them as typed fields.
+- `CaseTemplateLoader` validates the new fields (unknown NPC ids, empty required lists, an
+  NPC missing from or repeated across the three lists, `implicates` on a chain fact) and
+  `CaseTemplate` exposes them as typed fields.
 - GUT tests and broken-template fixtures for the new rules; the minimal valid fixture gains
   a `blame` object.
 - `backend/data/` copy of the template is re-synced (`npm run sync-data`); the backend does
@@ -44,8 +47,8 @@ _None._
 ### Modified Capabilities
 
 - `case-generation`: the Wrong Delivery template content requirement gains per-variant blame
-  data and red herring `implicates`; the invalid-template requirement gains blame
-  validation rules.
+  data and red herring `implicates`; new requirements say every NPC is classified in every
+  variant; the invalid-template requirement gains blame validation rules.
 
 ## Impact
 
