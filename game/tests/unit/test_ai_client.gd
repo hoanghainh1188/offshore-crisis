@@ -46,7 +46,7 @@ func test_error_codes() -> void:
 	_fake.fail_last(HTTPRequest.RESULT_CANT_CONNECT)
 	await wait_process_frames(1)
 	var codes: Array = _results.map(func(entry: Array) -> String: return (entry[1] as NpcReplyResult).error)
-	assert_eq(codes, ["http_503", "bad_json", "unknown_id", "network"])
+	assert_eq(codes, ["http_503:not_configured", "bad_json", "unknown_id", "network"])
 
 
 func test_timeout_then_late_answer_emits_nothing_more() -> void:

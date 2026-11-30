@@ -4,25 +4,25 @@ Start only after `backend-grade-report` is merged into `main`.
 
 ## 1. Data and pure helpers (test-first)
 
-- [ ] 1.1 Write `game/report/grade_keywords.json` (D4) for all three variants, with
+- [x] 1.1 Write `game/report/grade_keywords.json` (D4) for all three variants, with
   English, Japanese and Vietnamese keywords (plus diacritic-free spellings for the main
   facts). Write a failing GUT test that every chain fact, fix and prevention item of every
   variant in `game/case/templates/wrong_delivery.json` has at least one keyword and at
   least one Vietnamese keyword, and the file has a non-empty `fallback_feedback`; make it pass with a small loader. Verify with the headless
   GUT command.
-- [ ] 1.2 Write failing GUT tests for `GradeRequest.build`: exact six fields, run's
+- [x] 1.2 Write failing GUT tests for `GradeRequest.build`: exact six fields, run's
   variant and red herrings, revealed in reveal order, pinned in pin order, trimmed
   sections, no attitudes/knowledge/text. Implement it. Verify GUT passes.
-- [ ] 1.3 Write failing GUT tests for `GradeReplyCheck`: valid reply → `GradeResult`
+- [x] 1.3 Write failing GUT tests for `GradeReplyCheck`: valid reply → `GradeResult`
   with int scores; `accuracy: 5`, `-1`, `1.5`, `"2"`, string flag, empty or 601-char
   feedback, extra or missing field, `ok: false`, non-JSON → failure with the right code.
   Implement it. Verify GUT passes.
-- [ ] 1.4 Write failing GUT tests for `KeywordGrader` and `HiddenFactCheck` covering every
+- [x] 1.4 Write failing GUT tests for `KeywordGrader` and `HiddenFactCheck` covering every
   scenario in the `report-grading` spec (good report, empty 対策, omission costs honesty
   only with both flags false, Vietnamese report, case-insensitive and Japanese match,
   code check true for a left-out pinned fact and false for a pinned red herring).
   Implement them. Verify GUT passes.
-- [ ] 1.5 (#36) Write failing GUT tests in `test_npc_reply_result.gd` with real backend
+- [x] 1.5 (#36) Write failing GUT tests in `test_npc_reply_result.gd` with real backend
   bodies: 503 `not_configured` → `http_503:not_configured`; 502 `bad_model_output` and
   `provider_error` told apart; 504 non-JSON and unknown code → `http_504`. Move the
   response parsing into one helper used by `NpcReplyResult` and the grade result.

@@ -18,10 +18,24 @@ func test_valid_reply() -> void:
 	assert_eq(mapped.error, "")
 
 
-func test_non_200_status() -> void:
+func test_non_200_keeps_the_backend_code() -> void:
 	var mapped: NpcReplyResult = _map(HTTPRequest.RESULT_SUCCESS, 503, _body({"ok": false, "error": "not_configured"}))
 	assert_false(mapped.ok)
-	assert_eq(mapped.error, "http_503")
+	assert_eq(mapped.error, "http_503:not_configured")
+
+
+func test_model_output_and_provider_failures_are_told_apart() -> void:
+	assert_eq(_map(HTTPRequest.RESULT_SUCCESS, 502, _body({"ok": false, "error": "bad_model_output"})).error,
+		"http_502:bad_model_output")
+	assert_eq(_map(HTTPRequest.RESULT_SUCCESS, 502, _body({"ok": false, "error": "provider_error"})).error,
+		"http_502:provider_error")
+
+
+func test_non_200_without_a_known_code() -> void:
+	assert_eq(_map(HTTPRequest.RESULT_SUCCESS, 504, "<html>gateway</html>".to_utf8_buffer()).error, "http_504")
+	assert_eq(_map(HTTPRequest.RESULT_SUCCESS, 504, _body({"ok": false, "error": "rm -rf"})).error, "http_504")
+	assert_eq(_map(HTTPRequest.RESULT_SUCCESS, 504, PackedByteArray()).error, "http_504")
+	assert_eq(_map(HTTPRequest.RESULT_SUCCESS, 500, _body([1])).error, "http_500")
 
 
 func test_body_not_json() -> void:
