@@ -25,6 +25,8 @@ var ai_calls_used: int = 0
 ## The run's report choice; null until the player submits a report or nothing
 ## (specs/incident-report).
 var report: IncidentReport = null
+## The run's one grade, AI or keywords; null until grading ends (specs/report-grading).
+var grade: GradeResult = null
 
 var _template: CaseTemplate = null
 ## The line shown the first time each question was asked this run, AI or pre-written.
@@ -60,6 +62,7 @@ func reset_run() -> void:
 	asked_question_ids = []
 	clue_board = ClueBoardState.new()
 	report = null
+	grade = null
 	_clear_ask_state()
 
 
@@ -70,6 +73,7 @@ func start_case(seed_value: int) -> void:
 	asked_question_ids = []
 	clue_board = ClueBoardState.new()
 	report = null
+	grade = null
 	_clear_ask_state()
 	print(CaseLog.format(seed_value))
 
@@ -145,6 +149,15 @@ func set_report(choice: IncidentReport) -> bool:
 		return false
 	report = choice
 	print(ReportLog.format(choice))
+	return true
+
+
+## Stores the run's grade once, only after a submitted report. Returns false, and changes
+## nothing, otherwise.
+func set_grade(value: GradeResult) -> bool:
+	if value == null or grade != null or report == null or not report.submitted:
+		return false
+	grade = value
 	return true
 
 

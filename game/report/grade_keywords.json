@@ -1,0 +1,394 @@
+{
+  "fallback_feedback": "The client could not read your report in detail today. This score comes from the key points it found.",
+  "facts": {
+    "fact_lit_ticket_calendar": {
+      "en": [
+        "calendar month",
+        "OC-142"
+      ],
+      "ja": [
+        "暦月",
+        "カレンダー月"
+      ],
+      "vi": [
+        "tháng dương lịch",
+        "thang duong lich"
+      ]
+    },
+    "fact_lit_jp_spec_closing": {
+      "en": [
+        "closing period",
+        "closing date",
+        "monthly closing",
+        "20th"
+      ],
+      "ja": [
+        "月次締め",
+        "締め日",
+        "締め"
+      ],
+      "vi": [
+        "kỳ chốt",
+        "ngày chốt",
+        "chốt sổ",
+        "ky chot",
+        "ngay chot"
+      ]
+    },
+    "fact_lit_unconfirmed_note": {
+      "en": [
+        "to confirm",
+        "unconfirmed",
+        "not confirmed",
+        "never confirmed",
+        "nobody asked",
+        "did not ask",
+        "didn't ask",
+        "assumed"
+      ],
+      "ja": [
+        "要確認",
+        "未確認"
+      ],
+      "vi": [
+        "chưa xác nhận",
+        "không xác nhận",
+        "không hỏi",
+        "chua xac nhan",
+        "khong hoi"
+      ]
+    },
+    "fact_coc_spec_unchanged": {
+      "en": [
+        "spec was not updated",
+        "spec not updated",
+        "spec was never updated",
+        "spec unchanged",
+        "old spec",
+        "outdated spec",
+        "spec still"
+      ],
+      "ja": [
+        "仕様書が更新",
+        "仕様書未更新"
+      ],
+      "vi": [
+        "spec không được cập nhật",
+        "spec chưa cập nhật",
+        "không cập nhật spec",
+        "chưa cập nhật",
+        "chua cap nhat",
+        "khong cap nhat"
+      ]
+    },
+    "fact_coc_chat_agreement": {
+      "en": [
+        "chat",
+        "slack"
+      ],
+      "ja": [
+        "チャット"
+      ],
+      "vi": [
+        "qua chat",
+        "trong chat",
+        "tin nhắn",
+        "tin nhan"
+      ]
+    },
+    "fact_coc_no_ticket": {
+      "en": [
+        "no ticket",
+        "without a ticket",
+        "ticket was not created",
+        "ticket was never created",
+        "never ticketed"
+      ],
+      "ja": [
+        "チケットなし",
+        "起票されて",
+        "未起票"
+      ],
+      "vi": [
+        "không tạo ticket",
+        "không có ticket",
+        "chưa tạo ticket",
+        "khong tao ticket",
+        "khong co ticket"
+      ]
+    },
+    "fact_py_meeting_proposal": {
+      "en": [
+        "design review",
+        "proposed",
+        "proposal"
+      ],
+      "ja": [
+        "設計レビュー",
+        "提案"
+      ],
+      "vi": [
+        "review thiết kế",
+        "đề xuất",
+        "de xuat"
+      ]
+    },
+    "fact_py_hai_recorded": {
+      "en": [
+        "recorded as approved",
+        "approved",
+        "approval",
+        "meeting notes"
+      ],
+      "ja": [
+        "はい"
+      ],
+      "vi": [
+        "đã duyệt",
+        "đồng ý",
+        "biên bản",
+        "da duyet",
+        "dong y",
+        "bien ban"
+      ]
+    },
+    "fact_py_check_internally": {
+      "en": [
+        "check with accounting",
+        "check internally",
+        "follow-up",
+        "follow up",
+        "never answered",
+        "not answered",
+        "unanswered"
+      ],
+      "ja": [
+        "確認します",
+        "社内で確認",
+        "経理に確認"
+      ],
+      "vi": [
+        "kiểm tra nội bộ",
+        "kiểm tra với kế toán",
+        "chưa trả lời",
+        "không ai trả lời",
+        "kiem tra noi bo",
+        "chua tra loi"
+      ]
+    }
+  },
+  "fixes": {
+    "lost_in_translation": [
+      {
+        "en": [
+          "closing period",
+          "21st",
+          "20th"
+        ],
+        "ja": [
+          "締め日",
+          "締め"
+        ],
+        "vi": [
+          "kỳ chốt",
+          "ngày chốt",
+          "ky chot"
+        ]
+      },
+      {
+        "en": [
+          "re-run acceptance",
+          "rerun acceptance",
+          "acceptance test",
+          "accounting"
+        ],
+        "ja": [
+          "受入",
+          "経理"
+        ],
+        "vi": [
+          "nghiệm thu",
+          "kế toán",
+          "nghiem thu",
+          "ke toan"
+        ]
+      }
+    ],
+    "chat_only_change": [
+      {
+        "en": [
+          "closing period",
+          "closing-period",
+          "what the client asked"
+        ],
+        "ja": [
+          "締め"
+        ],
+        "vi": [
+          "kỳ chốt",
+          "ky chot"
+        ]
+      },
+      {
+        "en": [
+          "in writing",
+          "written confirmation",
+          "confirm the final",
+          "confirm the requirement"
+        ],
+        "ja": [
+          "書面",
+          "文書で確認"
+        ],
+        "vi": [
+          "bằng văn bản",
+          "xác nhận",
+          "bang van ban",
+          "xac nhan"
+        ]
+      }
+    ],
+    "polite_yes": [
+      {
+        "en": [
+          "closing period",
+          "accounting team needs"
+        ],
+        "ja": [
+          "締め"
+        ],
+        "vi": [
+          "kỳ chốt",
+          "ky chot"
+        ]
+      },
+      {
+        "en": [
+          "walk the client",
+          "walk through",
+          "walkthrough",
+          "demo",
+          "before the next acceptance"
+        ],
+        "ja": [
+          "説明",
+          "デモ"
+        ],
+        "vi": [
+          "hướng dẫn khách",
+          "giải thích cho khách",
+          "trình bày",
+          "demo"
+        ]
+      }
+    ]
+  },
+  "prevention": {
+    "lost_in_translation": [
+      {
+        "en": [
+          "glossary",
+          "terminology",
+          "term list"
+        ],
+        "ja": [
+          "用語集"
+        ],
+        "vi": [
+          "bảng thuật ngữ",
+          "thuật ngữ",
+          "thuat ngu"
+        ]
+      },
+      {
+        "en": [
+          "to confirm",
+          "block",
+          "until the client answers"
+        ],
+        "ja": [
+          "要確認"
+        ],
+        "vi": [
+          "xác nhận",
+          "chặn",
+          "xac nhan"
+        ]
+      }
+    ],
+    "chat_only_change": [
+      {
+        "en": [
+          "same day",
+          "copied into the spec",
+          "update the spec",
+          "create a ticket",
+          "add a ticket"
+        ],
+        "ja": [
+          "仕様書に反映",
+          "起票"
+        ],
+        "vi": [
+          "cập nhật spec",
+          "tạo ticket",
+          "cùng ngày",
+          "cap nhat spec",
+          "tao ticket"
+        ]
+      },
+      {
+        "en": [
+          "spec revision",
+          "only from the spec",
+          "every agreed change",
+          "start development"
+        ],
+        "ja": [
+          "改訂",
+          "仕様書の版"
+        ],
+        "vi": [
+          "phiên bản spec",
+          "bản spec",
+          "phien ban spec"
+        ]
+      }
+    ],
+    "polite_yes": [
+      {
+        "en": [
+          "in writing",
+          "yes/no",
+          "yes or no",
+          "written confirmation"
+        ],
+        "ja": [
+          "書面"
+        ],
+        "vi": [
+          "bằng văn bản",
+          "có/không",
+          "có hay không",
+          "bang van ban"
+        ]
+      },
+      {
+        "en": [
+          "indirect",
+          "not as approval",
+          "not approval"
+        ],
+        "ja": [
+          "曖昧",
+          "はい"
+        ],
+        "vi": [
+          "gián tiếp",
+          "không phải đồng ý",
+          "gian tiep"
+        ]
+      }
+    ]
+  }
+}

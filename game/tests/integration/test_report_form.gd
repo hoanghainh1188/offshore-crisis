@@ -336,6 +336,16 @@ func test_focus_skips_the_clue_list() -> void:
 		"Tab from the last section goes to Submit report")
 
 
+func test_key_press_on_a_button_logs_no_error() -> void:
+	var form: ReportForm = await _make_form()
+	var submit: Button = form.get_node("%SubmitButton") as Button
+	submit.grab_focus()
+	await _key(KEY_A, KEY_A)
+	await _key(KEY_TAB)
+	assert_engine_error_count(0, "a key on a focused button must not fail the section check")
+	assert_false(submit.has_focus(), "Tab still moves focus off the button")
+
+
 # --- Broken data ---------------------------------------------------------------------
 
 func test_broken_data_still_allows_submit_nothing() -> void:

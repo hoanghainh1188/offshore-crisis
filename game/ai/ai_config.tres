@@ -7,3 +7,5 @@ script = ExtResource("1_config")
 backend_url = ""
 timeout_seconds = 8.0
 run_call_budget = 40
+grade_url = ""
+grade_timeout_seconds = 25.0

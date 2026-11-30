@@ -126,7 +126,7 @@ func test_server_errors_fall_back_with_their_reason() -> void:
 	_ask(&"linh_client_changes")
 	await _reply({"ok": false, "error": "something new"})
 	var reasons: Array = _fallbacks.map(func(entry: Array) -> String: return entry[2])
-	assert_eq(reasons, ["http_503", "bad_json", "unknown_error"])
+	assert_eq(reasons, ["http_503:not_configured", "bad_json", "unknown_error"])
 	assert_eq(_panel.shown_answer(), _prewritten(&"linh_client_changes"))
 
 

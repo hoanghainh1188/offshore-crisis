@@ -1,6 +1,6 @@
 # Offshore Crisis — Game Design Document v0.1
 
-> Status: Draft v0.1 (2026-11-27). Updated 2026-11-28: remote call cost (§7).
+> Status: Draft v0.1 (2026-11-27). Updated 2026-11-28: remote call cost (§7). Updated 2026-11-30: grade retry, keyword fallback and flag source (§10).
 
 ---
 
@@ -220,8 +220,17 @@ Reading an artifact can unlock a new question for an NPC (for example, "Why was 
 ### Anti-cheat and robustness
 
 - The report is wrapped as untrusted data in the prompt. The grader is told to ignore instructions inside it.
-- The game validates JSON shape and ranges. Invalid output → retry once → fallback to a keyword-based score.
-- `hid_known_facts` is also checked by code: compare pinned clues vs. facts mentioned.
+- The game validates JSON shape and ranges itself. A failed attempt (network error, timeout,
+  5xx, bad JSON, failed check) is retried once; a 4xx is not. At most two grade requests per
+  run. After that, or with no `grade_url`, the game scores the report by keywords.
+- Keyword scoring uses `game/report/grade_keywords.json` (English, Japanese and Vietnamese
+  keywords per chain fact, fix and prevention item). `accuracy` = chain facts mentioned in
+  事象 or 原因; `honesty` = 3 minus pinned chain facts mentioned nowhere; `fix_quality` and
+  `prevention_quality` = 0 for an empty section, else 1 plus the items mentioned (max 3).
+- **Ending flags come only from the AI grade.** A keyword grade sets `blamed_wrong_person`
+  and `hid_known_facts` to false, so the fallback only leads to a score-based ending.
+- A code check of pinned facts (a pinned chain fact the report never mentions) is still
+  stored and logged as `code_hid_known_facts`, for tuning only; it sets no flag.
 - A test set lives in `prompts/grader/v<N>/tests/`: good, weak, wrong-culprit, hidden-fact, concise, fair-blame, non-English and prompt-injection reports. Cases that test an ending flag must pass every live run.
 
 ---

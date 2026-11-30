@@ -9,3 +9,7 @@ extends Resource
 @export var timeout_seconds: float = 8.0
 ## Requests allowed per run; every sent request counts, whatever its result.
 @export var run_call_budget: int = 40
+## Full URL of POST /grade-report (specs/report-grading). Empty means keyword grading only.
+@export var grade_url: String = ""
+## Real seconds per grade attempt; above the backend's own 20 s grader timeout.
+@export var grade_timeout_seconds: float = 25.0
