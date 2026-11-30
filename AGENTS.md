@@ -63,7 +63,14 @@ Source: Harry's "Game Dev - Working Agreement" v1.0.
 ## 8. Git
 
 - `main` must always be playable. Never commit directly to `main`.
-- One branch per change: `change/<change-name>`.
+- One branch per change: `change/<change-name>`, where `<change-name>` is the folder name in
+  `openspec/changes/`. Archive the change on the same branch, not on a separate one.
+- Work outside an OpenSpec change (the §5 exceptions, CI, docs) uses `fix/<topic>`,
+  `chore/<topic>` or `docs/<topic>`, with a short kebab-case topic.
+- No other branch names. If a tool creates a branch with a random name (for example an
+  auto-created worktree), rename it with `git branch -m` before the first commit.
+- Update the PR title when its scope changes (for example from "propose" to the implementation).
+- Delete the local branch and its worktree after the PR is merged.
 - Conventional Commits, e.g. `feat(sprint): add random event`.
 - Weekly build tag: `v0.<n>-week<n>`.
 

@@ -10,6 +10,9 @@
 ## Workflow
 
 - Start each session by checking the active change in `openspec/changes/`.
+- Before the first commit, check the branch name (`git branch --show-current`). If it is an
+  auto-generated worktree name, rename it to `change/<change-name>` (or `fix/`, `chore/`,
+  `docs/` for non-change work, AGENTS.md §8).
 - Use `/opsx:explore` before proposing when the direction is unclear.
 - After creating a proposal, stop and wait for Harry's approval.
 - Do not run `/opsx:apply` until the PR has a comment "Approved" from Harry posted after the
