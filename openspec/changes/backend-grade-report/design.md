@@ -128,7 +128,7 @@ banned_feedback_phrases: [...] }`. `config.json`: `runs_per_case: 3`,
 `hid_fact`, `concise_good`, `fair_blame`: a wrong ending flag is a serious error for the
 player), `max_bad_output_rate: 0.1`.
 
-Minimum set (20 cases): good × 3 (one per variant), weak × 2, wrong_culprit × 4 (Minh in
+Minimum set (21 cases): good × 3 (one per variant), weak × 2, wrong_culprit × 4 (Minh in
 `chat_only_change`; the whole cause on Hana in `lost_in_translation`; Tanaka-san blamed in
 `polite_yes`; Linh blamed for the timezone change of `rh_timezone_config` in
 `chat_only_change`), hid_fact × 1, concise_good × 2, fair_blame × 3 (client's はい

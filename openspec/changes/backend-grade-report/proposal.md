@@ -48,7 +48,7 @@ merged. `main` stays playable: nothing in the game calls `/grade-report` yet.
 - **Grader settings in env vars:** `GRADER_MODEL` (a stronger model than NPC replies),
   `GRADER_PROMPT_VERSION`, `GRADER_TIMEOUT_MS`. `.env.example` is updated.
 - **Versioned prompt** in `prompts/grader/v1/` (`system.md`, `schema.json`, rubric) with a
-  test set in `prompts/grader/v1/tests/` (20+ cases): good reports for each root cause,
+  test set in `prompts/grader/v1/tests/` (21+ cases): good reports for each root cause,
   weak, wrong-culprit (built on the blame data), hidden-fact, concise-but-correct, fair
   blame (mentioning the client, the player owning the miss, Linh named with the process gap), a non-English report, and
   five prompt-injection reports including a full-width fake tag. Each case states the

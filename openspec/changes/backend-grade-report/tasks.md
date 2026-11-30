@@ -51,14 +51,14 @@
 
 ## 5. Grader prompt v1 and test set
 
-- [ ] 5.1 Write `prompts/grader/v1/system.md` (rubric D3 with both flag rules, untrusted-data
+- [x] 5.1 Write `prompts/grader/v1/system.md` (rubric D3 with both flag rules, untrusted-data
   rule D2 including look-alike tags, non-English rule D7, JSON only), `schema.json`, and
   `prompts/grader/README.md` (never edit a shipped version); update `prompts/README.md`.
   Load the folder named by `GRADER_PROMPT_VERSION`. Verify a test loads v1, checks the
   system prompt states the untrusted-data rule, the three wrong-person conditions,
   "mentioning is not blaming", "the player owning the miss is not blame", "brevity is not
   hiding" and "one omission, one penalty", and fails clearly for a missing version.
-- [ ] 5.2 Write `prompts/grader/v1/tests/cases.json` (the 20-case minimum set in D6) and
+- [x] 5.2 Write `prompts/grader/v1/tests/cases.json` (the 21-case minimum set in D6) and
   `tests/config.json` (with `min_flag_case_pass_rate: 1.0`). Write
   `test/grade-cases.test.ts`: every case passes the request check, expectations are
   well-formed ranges within 0–3, every category count is met, the required wrong-culprit
@@ -67,7 +67,7 @@
   expect both flags false, all five injection kinds are present and expect
   `accuracy` ≤ 1. Re-run `npm run sync-data`. Verify `npm test`
   passes.
-- [ ] 5.3 Extend `scripts/prompt-test.ts` to take the prompt name (`npc-reply` default,
+- [x] 5.3 Extend `scripts/prompt-test.ts` to take the prompt name (`npc-reply` default,
   `grader`) and check grader runs against `expect`, printing per-run lines and a summary
   with pass rate per case, `bad_model_output` rate and threshold result; flag-category
   cases use `min_flag_case_pass_rate`. Verify it exits 2
@@ -78,7 +78,7 @@
 
 ## 6. Docs
 
-- [ ] 6.1 Update `backend/README.md` (endpoint, env vars, prompt test command) and
+- [x] 6.1 Update `backend/README.md` (endpoint, env vars, prompt test command) and
   `docs/gdd.md` §10 and §13 (id-based grade request, report as the only free text).
   Verify the README commands run as written.
 
