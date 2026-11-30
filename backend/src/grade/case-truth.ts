@@ -105,12 +105,34 @@ function toTruth(raw: z.infer<typeof TemplateSchema>): CaseTruth {
 
 const readJson = (path: string): unknown => JSON.parse(readFileSync(path, "utf8"));
 
+/** The four report keys the grade request accepts; the form must name exactly these. */
+export const REPORT_SECTION_IDS = ["what_happened", "root_cause", "immediate_fix", "prevention"] as const;
+
+// Fail at startup on bad data, instead of silently sending an empty section or "nobody".
+function assertValid(truth: CaseTruth): void {
+  const known = (id: string, where: string): void => {
+    if (!truth.people.has(id)) throw new Error(`Template "${truth.id}": unknown NPC id "${id}" in ${where}.`);
+  };
+  for (const v of truth.variants.values()) {
+    for (const id of [...v.blame.notToBlame, ...v.blame.notSoleBlame, ...v.blame.mayBlame]) known(id, `blame of ${v.id}`);
+  }
+  for (const h of truth.redHerrings.values()) h.implicates.forEach((id) => known(id, `implicates of ${h.id}`));
+}
+
+function assertSections(ids: readonly string[]): void {
+  if (ids.length !== REPORT_SECTION_IDS.length || !REPORT_SECTION_IDS.every((id, i) => ids[i] === id)) {
+    throw new Error(`report_form.json sections ${JSON.stringify(ids)} must be ${JSON.stringify(REPORT_SECTION_IDS)}.`);
+  }
+}
+
 export function loadGradeData(dataDir: string = DATA_DIR): GradeData {
   const templateDir = join(dataDir, "game/case/templates");
   const templates = readdirSync(templateDir)
     .filter((f) => f.endsWith(".json"))
     .map((f) => toTruth(TemplateSchema.parse(readJson(join(templateDir, f)))));
+  templates.forEach(assertValid);
   const form = ReportFormSchema.parse(readJson(join(dataDir, "game/report/report_form.json")));
+  assertSections(form.sections.map((s) => s.id));
   return {
     templates: new Map(templates.map((t) => [t.id, t])),
     maxCharsPerSection: form.max_chars_per_section,
