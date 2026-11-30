@@ -33,6 +33,16 @@ describe("AnthropicModelClient", () => {
     expect(MAX_OUTPUT_TOKENS).toBe(200);
   });
 
+  it("sends no temperature by default and the per-call token cap and temperature when given", async () => {
+    const { impl, calls } = fakeFetch(200, message);
+    const client = new AnthropicModelClient("k", "m", 1000, impl);
+    await client.complete({ system: "S", user: "U", schema: {} });
+    await client.complete({ system: "S", user: "U", schema: {}, maxTokens: 600, temperature: 0 });
+    expect(calls[0]).not.toHaveProperty("temperature");
+    expect(calls[0]).toMatchObject({ max_tokens: 200 });
+    expect(calls[1]).toMatchObject({ max_tokens: 600, temperature: 0 });
+  });
+
   it("does not retry a failed call", async () => {
     const { impl, calls } = fakeFetch(500, { type: "error", error: { type: "api_error", message: "x" } });
     const client = new AnthropicModelClient("k", "m", 1000, impl);

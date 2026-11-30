@@ -2,15 +2,15 @@
 
 ## 1. Shared HTTP pieces, config and data sync
 
-- [ ] 1.1 Move CORS headers, the error envelope, the log line and provider detail from
+- [x] 1.1 Move CORS headers, the error envelope, the log line and provider detail from
   `backend/src/handler.ts` into `backend/src/http.ts`. Verify every existing `npm test`
   test passes unchanged.
-- [ ] 1.2 Add `GRADER_MODEL`, `GRADER_PROMPT_VERSION`, `GRADER_TIMEOUT_MS` to
+- [x] 1.2 Add `GRADER_MODEL`, `GRADER_PROMPT_VERSION`, `GRADER_TIMEOUT_MS` to
   `src/config.ts` with defaults (D5) and a test in `test/config.test.ts`; add per-call
   `maxTokens` and `temperature` to `ModelClient.complete` (grader uses the lowest the
   API accepts, D4). Update `.env.example` (empty key). Verify
   `npm test` and `npm run typecheck` pass.
-- [ ] 1.3 Add `game/report/report_form.json` and `prompts/grader` to
+- [x] 1.3 Add `game/report/report_form.json` and `prompts/grader` to
   `scripts/sync-manifest.ts`; run `npm run sync-data`. Verify the sync test passes, and
   fails naming `report_form.json` after editing its copy by hand (then revert).
 

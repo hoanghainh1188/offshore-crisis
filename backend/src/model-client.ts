@@ -6,6 +6,10 @@ export interface ModelRequest {
   readonly system: string;
   readonly user: string;
   readonly schema: Record<string, unknown>;
+  /** Output token cap for this call (default MAX_OUTPUT_TOKENS, the NPC reply cap). */
+  readonly maxTokens?: number;
+  /** Sampling temperature; omitted means the API default. The grader sends its lowest. */
+  readonly temperature?: number;
 }
 
 /** The provider behind an interface, so tests can use a fake. */
@@ -37,8 +41,10 @@ export class AnthropicModelClient implements ModelClient {
     try {
       const message = await this.client.messages.create({
         model: this.model,
-        max_tokens: MAX_OUTPUT_TOKENS,
-        // A rephrase needs no reasoning; thinking would use up the small token cap.
+        max_tokens: req.maxTokens ?? MAX_OUTPUT_TOKENS,
+        ...(req.temperature === undefined ? {} : { temperature: req.temperature }),
+        // Neither a rephrase nor a fixed-rubric grade needs reasoning; thinking would use up
+        // the small token cap (ai-failures/2026-11-29-npc-reply-thinking-ate-token-cap.md).
         thinking: { type: "disabled" },
         system: req.system,
         messages: [{ role: "user", content: req.user }],

@@ -37,6 +37,9 @@ export const TEST_CONFIG: Config = {
   promptVersion: "v1",
   allowedOrigins: [ALLOWED_ORIGIN],
   modelTimeoutMs: 7000,
+  graderModel: "claude-sonnet-5-5",
+  graderPromptVersion: "v1",
+  graderTimeoutMs: 20000,
 };
 
 export function makeHandler(model: FakeModel, overrides: Partial<HandlerDeps> = {}) {
