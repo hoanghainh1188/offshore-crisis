@@ -34,6 +34,12 @@ func test_valid_minimal_template_loads_into_typed_objects() -> void:
 	assert_eq(variant.fixes, ["Fix it."] as Array[String])
 	assert_eq(variant.prevention, ["Prevent it."] as Array[String])
 	assert_eq(template.red_herrings[0].id, &"rh_one")
+	assert_eq(variant.not_to_blame, [&"ana"] as Array[StringName])
+	assert_eq(variant.not_sole_blame, [] as Array[StringName])
+	assert_eq(variant.may_blame, [&"bo"] as Array[StringName])
+	assert_eq(variant.responsible, ["The process had a gap."] as Array[String])
+	assert_eq(template.red_herrings[0].implicates, [&"bo"] as Array[StringName])
+	assert_eq(variant.chain[0].implicates, [] as Array[StringName], "chain facts implicate nobody")
 	assert_eq(_loader.last_error, "")
 
 
@@ -83,6 +89,66 @@ func test_unsolvable_variant_artifacts_only() -> void:
 
 func test_unsolvable_variant_single_holder() -> void:
 	assert_string_contains(_load_error("unsolvable_single_holder.json"), "variant_a")
+
+
+# --- blame data (specs/case-generation: blame rules) ---
+
+func test_variant_without_blame() -> void:
+	assert_string_contains(_load_error("blame_missing.json"), "variant_a")
+
+
+func test_empty_not_to_blame() -> void:
+	var error: String = _load_error("blame_empty_not_to_blame.json")
+	assert_string_contains(error, "variant_a")
+	assert_string_contains(error, "not_to_blame")
+
+
+func test_empty_responsible() -> void:
+	var error: String = _load_error("blame_empty_responsible.json")
+	assert_string_contains(error, "variant_a")
+	assert_string_contains(error, "responsible")
+
+
+func test_unknown_npc_in_not_to_blame() -> void:
+	var error: String = _load_error("blame_unknown_npc.json")
+	assert_string_contains(error, "variant_a")
+	assert_string_contains(error, "nobody")
+
+
+func test_unknown_npc_in_may_blame() -> void:
+	var error: String = _load_error("blame_unknown_npc_may_blame.json")
+	assert_string_contains(error, "variant_a")
+	assert_string_contains(error, "ghost")
+
+
+func test_npc_left_out_of_blame_lists() -> void:
+	var error: String = _load_error("blame_npc_left_out.json")
+	assert_string_contains(error, "variant_a")
+	assert_string_contains(error, "bo")
+
+
+func test_npc_in_two_blame_lists() -> void:
+	var error: String = _load_error("blame_npc_in_two_lists.json")
+	assert_string_contains(error, "variant_a")
+	assert_string_contains(error, "ana")
+
+
+func test_repeated_id_in_one_blame_list() -> void:
+	var error: String = _load_error("blame_repeated_id.json")
+	assert_string_contains(error, "variant_a")
+	assert_string_contains(error, "ana")
+
+
+func test_unknown_npc_in_implicates() -> void:
+	var error: String = _load_error("implicates_unknown_npc.json")
+	assert_string_contains(error, "rh_one")
+	assert_string_contains(error, "nobody")
+
+
+func test_implicates_on_chain_fact() -> void:
+	var error: String = _load_error("implicates_on_chain_fact.json")
+	assert_string_contains(error, "fact_one")
+	assert_string_contains(error, "implicates")
 
 
 func test_error_is_cleared_after_a_good_load() -> void:

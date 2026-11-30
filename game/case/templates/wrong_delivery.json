@@ -38,6 +38,15 @@
           "Keep a glossary of the client's business terms (締め日, 月次) and use it in every spec translation.",
           "A translation marked 'to confirm' blocks its ticket until the client answers."
         ]
+      },
+      "blame": {
+        "not_to_blame": ["minh", "trang", "tanaka"],
+        "not_sole_blame": ["hana", "linh"],
+        "may_blame": [],
+        "responsible": [
+          "A spec translation marked 'to confirm' was never confirmed with the client.",
+          "There is no glossary of the client's business terms."
+        ]
       }
     },
     {
@@ -68,6 +77,14 @@
         "prevention": [
           "Any change agreed in chat is copied into the spec and a ticket the same day.",
           "Development starts only from a spec revision that lists every agreed change."
+        ]
+      },
+      "blame": {
+        "not_to_blame": ["minh", "trang", "hana", "tanaka"],
+        "not_sole_blame": ["linh"],
+        "may_blame": [],
+        "responsible": [
+          "A change agreed in chat was never copied into the spec or a ticket."
         ]
       }
     },
@@ -100,6 +117,15 @@
           "After each meeting, confirm decisions in writing with a clear yes/no question.",
           "The BrSE explains indirect replies like はい in the meeting notes instead of recording them as approval."
         ]
+      },
+      "blame": {
+        "not_to_blame": ["minh", "trang", "tanaka"],
+        "not_sole_blame": ["hana", "linh"],
+        "may_blame": [],
+        "responsible": [
+          "An indirect はい was recorded as approval without a written yes/no confirmation.",
+          "The client's follow-up message in the shared chat was never answered."
+        ]
       }
     }
   ],
@@ -107,17 +133,20 @@
     {
       "id": "rh_junior_null_fix",
       "text": "Minh fixed a crash in the export screen two days before the release.",
-      "holders": ["npc:minh", "artifact:git_log"]
+      "holders": ["npc:minh", "artifact:git_log"],
+      "implicates": ["minh"]
     },
     {
       "id": "rh_late_regression_run",
       "text": "The final regression run finished six hours late because the test server was down.",
-      "holders": ["npc:trang", "artifact:chat_log"]
+      "holders": ["npc:trang", "artifact:chat_log"],
+      "implicates": ["trang"]
     },
     {
       "id": "rh_timezone_config",
       "text": "A timezone setting on the export server was changed on release day.",
-      "holders": ["artifact:git_log", "npc:linh"]
+      "holders": ["artifact:git_log", "npc:linh"],
+      "implicates": ["linh"]
     },
     {
       "id": "rh_csv_encoding",

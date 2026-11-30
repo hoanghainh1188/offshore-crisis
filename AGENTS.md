@@ -40,6 +40,9 @@ Source: Harry's "Game Dev - Working Agreement" v1.0.
 2. **Exceptions** (no change needed): balance numbers, text fixes, asset swaps. Log them in `playtest/tuning-log.md`.
 3. **Keep changes small**: 1–2 sessions (max ~4 hours). Split anything bigger.
 4. **Do not implement until Harry approves** the proposal and tasks.
+   Approval is recorded as a PR comment "Approved" from Harry, posted **after** the last
+   proposal commit. Do not run `/opsx:apply` without it; if there is none, stop and ask.
+   (GitHub does not let Harry approve his own PR, so a comment is the record.)
 5. **Archive only after verification passes.**
 6. Do not write specs for game feel (speed, difficulty, controls). Tune those through playtests.
 
@@ -47,7 +50,7 @@ Source: Harry's "Game Dev - Working Agreement" v1.0.
 
 - Proposal, spec delta and tasks exist.
 - Acceptance criteria are written as "When ... then ...".
-- Harry has approved.
+- Harry has approved (an "Approved" PR comment after the last proposal commit, see §5).
 
 ## 7. Definition of Done
 

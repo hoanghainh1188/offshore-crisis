@@ -48,6 +48,18 @@
         "prevention": [
           "Prevent it."
         ]
+      },
+      "blame": {
+        "not_to_blame": [
+          "ana"
+        ],
+        "not_sole_blame": [],
+        "may_blame": [
+          "bo"
+        ],
+        "responsible": [
+          "The process had a gap."
+        ]
       }
     }
   ],
