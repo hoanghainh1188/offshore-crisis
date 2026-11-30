@@ -158,7 +158,7 @@ name as its first argument (`npc-reply` default, `grader`). Live failures are lo
   `/grade-report` of **5 requests per minute per IP** (a run needs at most 2), set by
   Harry before the deploy gate. The useful output to
   an abuser is at most 600 characters of feedback per call.
-- [Injection still nudges scores] → escaping, rubric rule, four injection test cases with
+- [Injection still nudges scores] → escaping, rubric rule, five injection test cases with
   a live pass threshold; the game adds an independent `hid_known_facts` check and a
   keyword fallback.
 - [Grader is slower than NPC replies] → 20 s backend timeout, `maxDuration` 30 s; the game
