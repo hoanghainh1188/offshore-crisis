@@ -5,8 +5,9 @@ two endpoints: `POST /npc-reply`, which rephrases an NPC's pre-written line in t
 attitude, and `POST /grade-report`, which scores the player's 5 PM incident report. See
 `docs/gdd.md` §7, §10 and §13 and the `ai-backend` spec.
 
-The game calls `/npc-reply` through `AIClient`. Nothing calls `/grade-report` yet; that is
-the `game-report-grading` change.
+The game calls both endpoints through `AIClient`: `/npc-reply` for NPC questions and
+`/grade-report` once per submitted report. The shipped game points at the production URL
+(`https://offshore-crisis-backend.vercel.app`, set in `game/ai/ai_config.tres`).
 
 ## Endpoint: `POST /npc-reply`
 
@@ -199,9 +200,10 @@ curl -i -X POST http://localhost:3000/grade-report \
    minute per IP**, shared by `/npc-reply`, `/grade-report` and their `/api/...` paths.
    The Hobby plan allows only one rate-limit rule, so the grader shares the NPC limit
    (Harry's decision). On a Pro plan, split it and give `/grade-report` 5 per minute.
-4. Set a monthly **spend limit** in the Anthropic console.
+4. Set a monthly **spend limit** in the Anthropic console (done).
 5. Deploy, then run the curl checks above against the production URL with an allowed
-   `Origin`.
+   `Origin` (done 2026-12-01: both endpoints `200`, foreign or missing `Origin` `403`).
 
-**Deploy gate:** do not put the backend URL into the game (`game-ai-client`) until steps 3
-and 4 are confirmed.
+**Deploy gate:** passed on 2026-12-01 (steps 3 and 4 confirmed). The `enable-ai-backend`
+change put the production URLs into the game. To turn the AI off again, set `backend_url`
+and `grade_url` to `""` in `game/ai/ai_config.tres`.
