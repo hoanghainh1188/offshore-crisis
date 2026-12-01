@@ -1,7 +1,9 @@
 class_name AIConfig
 extends Resource
 ## AI settings (specs/npc-ai-reply). Balance values: tune in playtests, log in
-## playtest/tuning-log.md. backend_url stays empty until the deploy gate is confirmed.
+## playtest/tuning-log.md. The shipped URLs point at the production backend (deploy gate
+## passed 2026-12-01); set them to "" to fall back to offline content. GUT runs offline
+## through tests/gut_pre_run.gd.
 
 ## Full URL of POST /npc-reply. Empty means the game never calls the backend.
 @export var backend_url: String = ""

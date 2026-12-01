@@ -269,7 +269,7 @@ The ending screen shows: the ending, the full hidden truth, what the player miss
 - `/grade-report` also takes the run's truth as ids; the four report sections are its only free text, escaped and wrapped as untrusted data. Both endpoints share one Vercel rate-limit rule (30 requests per minute per IP); the Hobby plan allows only one.
 - NPC replies use a small, cheap model. The grader may use a stronger model (one call per run).
 - Per-run call budget (draft: 40 NPC calls + 2 grader calls). Over budget → canned lines.
-- The game's AI settings (backend URL, 8 s timeout, NPC call budget) live in `game/ai/ai_config.tres`. The URL stays empty until the deploy gate is passed. Only the web build can reach the backend for now: native builds send no `Origin` header.
+- The game's AI settings (backend URL, 8 s timeout, NPC call budget) live in `game/ai/ai_config.tres`. Since the deploy gate passed (2026-12-01) it points at the production backend; GUT runs offline through a pre-run script. Only the web build can reach the backend for now: native builds send no `Origin` header.
 - Offline / API error → pre-written fallback lines per NPC and question; grader falls back to keyword scoring.
 - Every prompt lives in `prompts/` with its own test set.
 
