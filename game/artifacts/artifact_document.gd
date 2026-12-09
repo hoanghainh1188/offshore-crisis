@@ -54,7 +54,7 @@ static func build(sheet: TruthSheet, type: StringName, filler: ArtifactFiller) -
 		var body: Array[String] = sections[i].lines.duplicate()
 		for fact: CaseTemplate.Fact in held:
 			if filler.section_index_for(type, fact.id) == i:
-				body.insert(rng.randi_range(0, body.size()), fact.text)
+				body.insert(rng.randi_range(0, body.size()), fact.text_for_artifact(type))
 		if not sections[i].heading.is_empty():
 			doc.lines.append(sections[i].heading)
 			doc.headings.append(sections[i].heading)

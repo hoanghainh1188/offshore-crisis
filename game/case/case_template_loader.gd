@@ -100,6 +100,25 @@ func _validate_facts(data: Dictionary, npc_ids: Array[String]) -> String:
 		for holder: String in entry["holders"]:
 			if not _is_valid_holder(holder, npc_ids):
 				return "fact '%s' has unknown holder '%s'" % [fact_id, holder]
+		if entry.has("artifact_text"):
+			var problem: String = _validate_artifact_text(fact_id, entry["artifact_text"], entry["holders"] as Array)
+			if not problem.is_empty():
+				return problem
+	return ""
+
+
+func _validate_artifact_text(fact_id: String, value: Variant, holders: Array) -> String:
+	if typeof(value) != TYPE_DICTIONARY:
+		return "fact '%s' 'artifact_text' must be an object" % fact_id
+	var overrides: Dictionary = value
+	for key: Variant in overrides.keys():
+		if not _is_text(key) or not CaseTemplate.ARTIFACT_TYPES.has(StringName(key as String)):
+			return "fact '%s' has unknown artifact_text key '%s'" % [fact_id, str(key)]
+		var type_name: String = key
+		if not holders.has("artifact:%s" % type_name):
+			return "fact '%s' has artifact_text for unheld artifact '%s'" % [fact_id, type_name]
+		if not _is_text(overrides[key]):
+			return "fact '%s' has empty artifact_text for '%s'" % [fact_id, type_name]
 	return ""
 
 
@@ -249,6 +268,10 @@ func _build_fact(entry: Dictionary) -> CaseTemplate.Fact:
 	var fact: CaseTemplate.Fact = CaseTemplate.Fact.new()
 	fact.id = StringName(entry["id"] as String)
 	fact.text = entry["text"]
+	if entry.has("artifact_text"):
+		var overrides: Dictionary = entry["artifact_text"]
+		for key: String in overrides.keys():
+			fact.artifact_text[StringName(key)] = overrides[key]
 	fact.holders.assign(entry["holders"])
 	fact.implicates = _to_names(entry.get("implicates", []))
 	return fact

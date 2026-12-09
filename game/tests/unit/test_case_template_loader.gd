@@ -156,3 +156,65 @@ func test_error_is_cleared_after_a_good_load() -> void:
 	assert_push_error("missing_variants.json")
 	_loader.load_template(FIXTURES + "valid_minimal.json")
 	assert_eq(_loader.last_error, "")
+
+
+func _write_temp_template(override_fact_zero: Variant) -> String:
+	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIXTURES + "valid_minimal.json"))
+	if override_fact_zero != null:
+		raw["variants"][0]["chain"][0]["artifact_text"] = override_fact_zero
+	var path: String = "user://test_artifact_text_template.json"
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(JSON.stringify(raw))
+	file.close()
+	return path
+
+
+func test_valid_artifact_text_loads_and_falls_back() -> void:
+	var path: String = _write_temp_template({"ticket": "Ticket phrasing."})
+	var template: CaseTemplate = _loader.load_template(path)
+	DirAccess.remove_absolute(path)
+	assert_not_null(template, _loader.last_error)
+	var fact: CaseTemplate.Fact = template.variants[0].chain[0]
+	assert_eq(fact.text, "First fact.")
+	assert_eq(fact.text_for_artifact(&"ticket"), "Ticket phrasing.")
+	assert_eq(fact.text_for_artifact(&"git_log"), "First fact.")
+
+
+func test_artifact_text_unknown_key_is_refused() -> void:
+	var path: String = _write_temp_template({"email": "Email phrasing."})
+	var template: CaseTemplate = _loader.load_template(path)
+	DirAccess.remove_absolute(path)
+	assert_null(template)
+	assert_push_error("fact_one")
+	assert_string_contains(_loader.last_error, "fact_one")
+	assert_string_contains(_loader.last_error, "email")
+
+
+func test_artifact_text_unheld_artifact_is_refused() -> void:
+	var path: String = _write_temp_template({"git_log": "Commit line."})
+	var template: CaseTemplate = _loader.load_template(path)
+	DirAccess.remove_absolute(path)
+	assert_null(template)
+	assert_push_error("fact_one")
+	assert_string_contains(_loader.last_error, "fact_one")
+	assert_string_contains(_loader.last_error, "git_log")
+
+
+func test_artifact_text_empty_string_is_refused() -> void:
+	var path: String = _write_temp_template({"ticket": "   "})
+	var template: CaseTemplate = _loader.load_template(path)
+	DirAccess.remove_absolute(path)
+	assert_null(template)
+	assert_push_error("fact_one")
+	assert_string_contains(_loader.last_error, "fact_one")
+	assert_string_contains(_loader.last_error, "ticket")
+
+
+func test_artifact_text_non_object_is_refused() -> void:
+	var path: String = _write_temp_template(["not", "an", "object"])
+	var template: CaseTemplate = _loader.load_template(path)
+	DirAccess.remove_absolute(path)
+	assert_null(template)
+	assert_push_error("fact_one")
+	assert_string_contains(_loader.last_error, "fact_one")
+	assert_string_contains(_loader.last_error, "artifact_text")

@@ -17,11 +17,11 @@ func _sheet(seed_value: int) -> TruthSheet:
 	return CaseGenerator.new().generate(_template, seed_value)
 
 
-## Every fact of the sheet with its text, keyed by id.
-func _fact_texts(sheet: TruthSheet) -> Dictionary[StringName, String]:
+## Every fact of the sheet with its text for the given artifact type, keyed by id.
+func _fact_texts(sheet: TruthSheet, type: StringName = &"") -> Dictionary[StringName, String]:
 	var texts: Dictionary[StringName, String] = {}
 	for fact: CaseTemplate.Fact in sheet.chain + sheet.red_herrings:
-		texts[fact.id] = fact.text
+		texts[fact.id] = fact.text if type.is_empty() else fact.text_for_artifact(type)
 	return texts
 
 
@@ -68,8 +68,8 @@ func test_part1_documents_unchanged_per_seed() -> void:
 func test_shows_exactly_the_facts_this_artifact_holds() -> void:
 	for seed_value: int in range(1, SEEDS + 1):
 		var sheet: TruthSheet = _sheet(seed_value)
-		var texts: Dictionary[StringName, String] = _fact_texts(sheet)
 		for type: StringName in ArtifactDocument.TYPES:
+			var texts: Dictionary[StringName, String] = _fact_texts(sheet, type)
 			var doc: ArtifactDocument = ArtifactDocument.build(sheet, type, _filler)
 			var holder: String = "artifact:%s" % type
 			for fact_id: StringName in sheet.knowledge:
@@ -163,6 +163,26 @@ func test_git_log_shows_timezone_change_when_it_holds_it() -> void:
 		if sheet.knowledge.get(&"rh_timezone_config", "") != "artifact:git_log":
 			continue
 		var doc: ArtifactDocument = ArtifactDocument.build(sheet, &"git_log", _filler)
-		assert_has(doc.lines, _fact_texts(sheet)[&"rh_timezone_config"])
+		assert_has(doc.lines, _fact_texts(sheet, &"git_log")[&"rh_timezone_config"])
 		found = true
 	assert_true(found, "some seed gives the timezone change to the git log")
+
+
+func test_per_artifact_phrasing_and_fallback_keep_fact_id() -> void:
+	var fact: CaseTemplate.Fact = CaseTemplate.Fact.new()
+	fact.id = &"fact_custom"
+	fact.text = "Shared prose conclusion."
+	fact.holders = ["artifact:git_log", "artifact:ticket"]
+	fact.artifact_text = {&"git_log": "a1b2c3d  2026-10-07  Minh   Commit without ticket"}
+	var sheet: TruthSheet = TruthSheet.new()
+	sheet.seed = 10
+	sheet.chain = [fact]
+	sheet.knowledge = {&"fact_custom": "artifact:git_log"}
+	var git_doc: ArtifactDocument = ArtifactDocument.build(sheet, &"git_log", _filler)
+	assert_has(git_doc.lines, "a1b2c3d  2026-10-07  Minh   Commit without ticket")
+	assert_does_not_have(git_doc.lines, "Shared prose conclusion.")
+	assert_eq(git_doc.fact_ids, [&"fact_custom"] as Array[StringName])
+	sheet.knowledge = {&"fact_custom": "artifact:ticket"}
+	var ticket_doc: ArtifactDocument = ArtifactDocument.build(sheet, &"ticket", _filler)
+	assert_has(ticket_doc.lines, "Shared prose conclusion.")
+	assert_eq(ticket_doc.fact_ids, [&"fact_custom"] as Array[StringName])

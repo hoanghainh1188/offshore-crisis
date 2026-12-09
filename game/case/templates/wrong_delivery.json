@@ -66,6 +66,9 @@
         {
           "id": "fact_coc_no_ticket",
           "text": "No ticket was created for the change, so Minh built the export from the original spec.",
+          "artifact_text": {
+            "git_log": "d4e8a19  2026-10-07  Minh   Group export rows by calendar month"
+          },
           "holders": ["npc:minh", "artifact:ticket", "artifact:git_log"]
         }
       ],
@@ -133,6 +136,9 @@
     {
       "id": "rh_junior_null_fix",
       "text": "Minh fixed a crash in the export screen two days before the release.",
+      "artifact_text": {
+        "git_log": "f1a2b3c  2026-10-12  Minh   Fix null crash on export screen"
+      },
       "holders": ["npc:minh", "artifact:git_log"],
       "implicates": ["minh"]
     },
@@ -145,6 +151,9 @@
     {
       "id": "rh_timezone_config",
       "text": "A timezone setting on the export server was changed on release day.",
+      "artifact_text": {
+        "git_log": "8e7d6c5  2026-10-14  Linh   Set export server timezone for release"
+      },
       "holders": ["artifact:git_log", "npc:linh"],
       "implicates": ["linh"]
     },
