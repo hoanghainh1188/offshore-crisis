@@ -78,3 +78,58 @@ jobs:
             echo "::error::A test script failed to parse or was skipped by GUT."
             exit 1
           fi
+
+  web_export:
+    name: Godot Web export
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: 4.7.2-stable
+      GODOT_TEMPLATE_VERSION: 4.7.2.stable
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -fsSL -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64 ~/godot/godot
+      - name: Cache Godot export templates
+        id: cache-templates
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates/${{ env.GODOT_TEMPLATE_VERSION }}
+          key: godot-templates-${{ env.GODOT_VERSION }}
+      - name: Download Godot export templates
+        if: steps.cache-templates.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates /tmp/godot-templates
+          curl -fsSL -o /tmp/templates.tpz \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          unzip -q /tmp/templates.tpz -d /tmp/godot-templates
+          mv /tmp/godot-templates/templates ~/.local/share/godot/export_templates/${GODOT_TEMPLATE_VERSION}
+          rm -rf /tmp/templates.tpz /tmp/godot-templates
+      - name: Import project
+        run: ~/godot/godot --headless --path game --import
+      - name: Export Web preset
+        run: |
+          set -o pipefail
+          mkdir -p build/web
+          ~/godot/godot --headless --path game --export-release "Web" ../build/web/index.html 2>&1 | tee web-export.log
+      - name: Verify Web export output
+        run: |
+          if [ ! -f build/web/index.html ]; then
+            echo "::error::Web export did not produce build/web/index.html."
+            exit 1
+          fi
+          if grep -E "ERROR:|SCRIPT ERROR|Parse Error" web-export.log; then
+            echo "::error::Godot reported errors during Web export."
+            exit 1
+          fi
