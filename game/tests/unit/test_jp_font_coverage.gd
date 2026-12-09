@@ -92,3 +92,17 @@ func test_ui_marks_in_scripts_are_covered() -> void:
 
 func test_asked_mark_is_covered() -> void:
 	assert_eq(_missing_any(DialoguePanel.ASKED_MARK), [] as Array[String])
+
+
+func test_vietnamese_sample_is_covered() -> void:
+	var sample: String = "Đội đã không xác nhận lại với khách hàng trước khi giao."
+	assert_eq(_missing_any(sample), [] as Array[String])
+
+
+func test_vietnamese_alphabet_is_covered() -> void:
+	var all_vi: String = "ĂăÂâĐđÊêÔôƠơƯư" \
+		+ "ÁáÀàẢảÃãẠạẤấẦầẨẩẪẫẬậẮắẰằẲẳẴẵẶặ" \
+		+ "ÉéÈèẺẻẼẽẸẹẾếỀềỂểỄễỆệÍíÌìỈỉĨĩỊị" \
+		+ "ÓóÒòỎỏÕõỌọỐốỒồỔổỖỗỘộỚớỜờỞởỠỡỢợ" \
+		+ "ÚúÙùỦủŨũỤụỨứỪừỬửỮữỰựÝýỲỳỶỷỸỹỴỵ"
+	assert_eq(_missing_any(all_vi), [] as Array[String])

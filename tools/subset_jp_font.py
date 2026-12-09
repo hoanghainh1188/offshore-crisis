@@ -31,9 +31,11 @@ SCRIPT_GLOB = "game/**/*.gd"
 SKIPPED_SCRIPT_DIRS = ("game/addons/", "game/tests/")
 OUTPUT = ROOT / "game/fonts/noto_sans_jp_subset.ttf"
 
-# Latin, Latin-1, general punctuation, CJK punctuation, kana, full-width forms.
+# Latin, Latin-1, Latin Extended (Vietnamese), combining marks, general punctuation,
+# CJK punctuation, kana, full-width forms.
 BASE_RANGES = [
-    (0x0020, 0x007E), (0x00A0, 0x00FF), (0x2000, 0x206F),
+    (0x0020, 0x007E), (0x00A0, 0x00FF), (0x0100, 0x017F), (0x01A0, 0x01B0),
+    (0x0300, 0x036F), (0x1EA0, 0x1EF9), (0x2000, 0x206F),
     (0x3000, 0x303F), (0x3040, 0x309F), (0x30A0, 0x30FF), (0xFF00, 0xFFEF),
 ]
 
