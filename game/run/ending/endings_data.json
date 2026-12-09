@@ -1,0 +1,22 @@
+{
+  "trust_restored": {
+    "title": "Trust Restored",
+    "summary": "You laid out the real cause honestly with a concrete fix and prevention plan. Tanaka-san accepted the report and kept the contract."
+  },
+  "follow_up_required": {
+    "title": "Follow-up Required",
+    "summary": "You found the main cause, but gaps in completeness or prevention left the client unconvinced. Tanaka-san asks for a revised prevention plan (再発防止) next week and will watch closely."
+  },
+  "wrong_culprit": {
+    "title": "Wrong Culprit",
+    "summary": "Your report blamed someone who was not responsible (or blamed one person alone for a team gap), damaging trust inside and outside the team."
+  },
+  "cover_up": {
+    "title": "Cover-up",
+    "summary": "You held back key facts you had already uncovered. With the client, concealment destroys trust far worse than the original mistake."
+  },
+  "escalation": {
+    "title": "Escalation",
+    "summary": "Without a clear, accurate report, the 5 PM meeting ended in an immediate escalation to senior management."
+  }
+}

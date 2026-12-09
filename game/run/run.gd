@@ -8,6 +8,9 @@ const BRIEFING_SCENE: PackedScene = preload("res://run/briefing/briefing_screen.
 const OFFICE_SCENE: PackedScene = preload("res://office/office_room.tscn")
 const REPORT_SCENE: PackedScene = preload("res://report/report_form.tscn")
 const MEETING_SCENE: PackedScene = preload("res://run/meeting/meeting_placeholder.tscn")
+const ENDING_SCENE: PackedScene = preload("res://run/ending/ending_screen.tscn")
+const ENDING_THRESHOLDS: EndingThresholds = preload("res://run/ending/ending_thresholds.tres")
+const ENDING_COPY_PATH: String = "res://run/ending/endings_data.json"
 
 @export var tuning: RunTuning = preload("res://run/run_tuning.tres")
 ## Seed for this run's case. -1 picks a random seed; tests set a fixed one.
@@ -20,6 +23,10 @@ var grader: ReportGrader = null
 
 
 func _ready() -> void:
+	_show_briefing()
+
+
+func _show_briefing() -> void:
 	var briefing: BriefingScreen = BRIEFING_SCENE.instantiate() as BriefingScreen
 	briefing.start_pressed.connect(_on_start_pressed, CONNECT_ONE_SHOT)
 	_show(briefing)
@@ -68,6 +75,7 @@ func _show_meeting(report: IncidentReport) -> void:
 		return
 	var meeting: MeetingPlaceholder = MEETING_SCENE.instantiate() as MeetingPlaceholder
 	_show(meeting)
+	meeting.continue_pressed.connect(_show_ending.call_deferred, CONNECT_ONE_SHOT)
 	if not report.submitted:
 		meeting.show_choice(report)
 		return
@@ -80,6 +88,26 @@ func _show_meeting(report: IncidentReport) -> void:
 		if is_instance_valid(meeting):
 			meeting.show_graded(), CONNECT_ONE_SHOT)
 	grader.start(report)
+
+
+func _show_ending() -> void:
+	if grader != null:
+		grader.queue_free()
+		grader = null
+	var ending_id: StringName = EndingResolver.resolve(
+		GameState.report, GameState.grade, ENDING_THRESHOLDS)
+	print(EndingResolver.log_line(ending_id, GameState.grade))
+	var ending: EndingScreen = ENDING_SCENE.instantiate() as EndingScreen
+	_show(ending)
+	ending.populate(ending_id, EndingCopy.load_from(ENDING_COPY_PATH),
+		GameState.truth_sheet, GameState.case_template(), GameState.revealed_fact_ids,
+		GameState.report, GameState.grade)
+	ending.new_case_pressed.connect(_on_new_case_pressed.call_deferred, CONNECT_ONE_SHOT)
+
+
+func _on_new_case_pressed() -> void:
+	GameState.reset_run()
+	_show_briefing()
 
 
 func _show(screen: Node) -> void:

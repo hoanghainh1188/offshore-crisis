@@ -237,14 +237,18 @@ Reading an artifact can unlock a new question for an NPC (for example, "Why was 
 
 ## 11. Endings
 
-| Ending | Condition (draft) |
-|---|---|
-| **Trust Restored** | accuracy ≥ 2, honesty = 3, fix + prevention ≥ 4 |
-| **Wrong Culprit** | `blamed_wrong_person` = true (judged against the case's blame data, §5) |
-| **Cover-up** | `hid_known_facts` = true |
-| **Escalation** | accuracy ≤ 1, or no report submitted |
+Evaluated in priority order:
 
-The ending screen shows: the ending, the full hidden truth, what the player missed, and the grader's feedback.
+| Priority | Ending | Condition |
+|---|---|---|
+| 1 | **Escalation** | No report submitted |
+| 2 | **Cover-up** | `hid_known_facts` = true (if `blamed_wrong_person` is also true, also notes the wrong blame and who was not to blame) |
+| 3 | **Wrong Culprit** | `blamed_wrong_person` = true (judged against the case's blame data, §5) |
+| 4 | **Escalation** | accuracy ≤ 1 |
+| 5 | **Trust Restored** | accuracy ≥ 2, honesty ≥ 3, fix + prevention ≥ 4 |
+| 6 | **Follow-up Required** | Otherwise (right root cause, no flags, but Trust Restored bar not met) |
+
+The ending screen shows: the ending, scores (or no-report note, plus `Graded offline` for keyword grades), the grader's feedback, who was not to blame on wrong-blame runs, what the player missed, the full hidden truth (including process gaps), and a **New case** button.
 
 ---
 
