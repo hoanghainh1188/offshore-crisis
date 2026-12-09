@@ -7,6 +7,22 @@
 [ext_resource type="PackedScene" path="res://artifacts/artifact_viewer.tscn" id="5_viewer"]
 [ext_resource type="PackedScene" path="res://dialogue/dialogue_panel.tscn" id="6_dialogue"]
 [ext_resource type="PackedScene" path="res://clue_board/clue_board.tscn" id="7_board"]
+[ext_resource type="Texture2D" path="res://assets/art/floor.png" id="8_floor"]
+[ext_resource type="Texture2D" path="res://assets/art/wall_h.png" id="9_wall_h"]
+[ext_resource type="Texture2D" path="res://assets/art/wall_v.png" id="10_wall_v"]
+[ext_resource type="Texture2D" path="res://assets/art/dev_desks.png" id="11_dev_desks"]
+[ext_resource type="Texture2D" path="res://assets/art/qa_desk.png" id="12_qa_desk"]
+[ext_resource type="Texture2D" path="res://assets/art/center_table.png" id="13_center_table"]
+[ext_resource type="Texture2D" path="res://assets/art/coffee_counter.png" id="14_coffee"]
+[ext_resource type="Texture2D" path="res://assets/art/comtor_desk.png" id="15_comtor"]
+[ext_resource type="Texture2D" path="res://assets/art/entrance_door.png" id="16_door"]
+[ext_resource type="Texture2D" path="res://assets/art/npc_linh.png" id="17_linh"]
+[ext_resource type="Texture2D" path="res://assets/art/document_shelf.png" id="18_shelf"]
+[ext_resource type="Texture2D" path="res://assets/art/npc_trang.png" id="19_trang"]
+[ext_resource type="Texture2D" path="res://assets/art/meeting_screen.png" id="20_meeting"]
+[ext_resource type="Texture2D" path="res://assets/art/pc_terminal.png" id="21_pc"]
+[ext_resource type="Texture2D" path="res://assets/art/npc_minh.png" id="22_minh"]
+[ext_resource type="Texture2D" path="res://assets/art/npc_hana.png" id="23_hana"]
 
 [sub_resource type="RectangleShape2D" id="Shape_WallTop"]
 size = Vector2(640, 16)
@@ -38,11 +54,13 @@ size = Vector2(88, 24)
 [node name="OfficeRoom" type="Node2D"]
 script = ExtResource("1_room")
 
-[node name="Floor" type="ColorRect" parent="."]
+[node name="Floor" type="TextureRect" parent="."]
+texture_filter = 1
 offset_right = 640.0
 offset_bottom = 360.0
 mouse_filter = 2
-color = Color(0.86, 0.83, 0.76, 1)
+texture = ExtResource("8_floor")
+stretch_mode = 1
 
 [node name="Solids" type="StaticBody2D" parent="."]
 collision_mask = 0
@@ -51,81 +69,78 @@ collision_mask = 0
 position = Vector2(320, 8)
 shape = SubResource("Shape_WallTop")
 
-[node name="Visual" type="Polygon2D" parent="Solids/WallTop"]
-color = Color(0.32, 0.34, 0.4, 1)
-polygon = PackedVector2Array(-320, -8, 320, -8, 320, 8, -320, 8)
+[node name="Visual" type="Sprite2D" parent="Solids/WallTop"]
+texture_filter = 1
+texture = ExtResource("9_wall_h")
 
 [node name="WallBottom" type="CollisionShape2D" parent="Solids"]
 position = Vector2(320, 352)
 shape = SubResource("Shape_WallBottom")
 
-[node name="Visual" type="Polygon2D" parent="Solids/WallBottom"]
-color = Color(0.32, 0.34, 0.4, 1)
-polygon = PackedVector2Array(-320, -8, 320, -8, 320, 8, -320, 8)
+[node name="Visual" type="Sprite2D" parent="Solids/WallBottom"]
+texture_filter = 1
+texture = ExtResource("9_wall_h")
 
 [node name="WallLeft" type="CollisionShape2D" parent="Solids"]
 position = Vector2(8, 180)
 shape = SubResource("Shape_WallLeft")
 
-[node name="Visual" type="Polygon2D" parent="Solids/WallLeft"]
-color = Color(0.32, 0.34, 0.4, 1)
-polygon = PackedVector2Array(-8, -180, 8, -180, 8, 180, -8, 180)
+[node name="Visual" type="Sprite2D" parent="Solids/WallLeft"]
+texture_filter = 1
+texture = ExtResource("10_wall_v")
 
 [node name="WallRight" type="CollisionShape2D" parent="Solids"]
 position = Vector2(632, 180)
 shape = SubResource("Shape_WallRight")
 
-[node name="Visual" type="Polygon2D" parent="Solids/WallRight"]
-color = Color(0.32, 0.34, 0.4, 1)
-polygon = PackedVector2Array(-8, -180, 8, -180, 8, 180, -8, 180)
+[node name="Visual" type="Sprite2D" parent="Solids/WallRight"]
+texture_filter = 1
+texture = ExtResource("10_wall_v")
 
 [node name="DevDesks" type="CollisionShape2D" parent="Solids"]
 position = Vector2(150, 92)
 shape = SubResource("Shape_DevDesks")
 
-[node name="Visual" type="Polygon2D" parent="Solids/DevDesks"]
-color = Color(0.55, 0.42, 0.3, 1)
-polygon = PackedVector2Array(-70, -12, 70, -12, 70, 12, -70, 12)
+[node name="Visual" type="Sprite2D" parent="Solids/DevDesks"]
+texture_filter = 1
+texture = ExtResource("11_dev_desks")
 
 [node name="QaDesk" type="CollisionShape2D" parent="Solids"]
 position = Vector2(500, 92)
 shape = SubResource("Shape_QaDesk")
 
-[node name="Visual" type="Polygon2D" parent="Solids/QaDesk"]
-color = Color(0.55, 0.42, 0.3, 1)
-polygon = PackedVector2Array(-50, -12, 50, -12, 50, 12, -50, 12)
+[node name="Visual" type="Sprite2D" parent="Solids/QaDesk"]
+texture_filter = 1
+texture = ExtResource("12_qa_desk")
 
 [node name="CenterTable" type="CollisionShape2D" parent="Solids"]
 position = Vector2(320, 180)
 shape = SubResource("Shape_CenterTable")
 
-[node name="Visual" type="Polygon2D" parent="Solids/CenterTable"]
-color = Color(0.55, 0.42, 0.3, 1)
-polygon = PackedVector2Array(-48, -16, 48, -16, 48, 16, -48, 16)
+[node name="Visual" type="Sprite2D" parent="Solids/CenterTable"]
+texture_filter = 1
+texture = ExtResource("13_center_table")
 
 [node name="CoffeeCounter" type="CollisionShape2D" parent="Solids"]
 position = Vector2(80, 316)
 shape = SubResource("Shape_CoffeeCounter")
 
-[node name="Visual" type="Polygon2D" parent="Solids/CoffeeCounter"]
-color = Color(0.45, 0.33, 0.25, 1)
-polygon = PackedVector2Array(-44, -12, 44, -12, 44, 12, -44, 12)
+[node name="Visual" type="Sprite2D" parent="Solids/CoffeeCounter"]
+texture_filter = 1
+texture = ExtResource("14_coffee")
 
 [node name="ComtorDesk" type="CollisionShape2D" parent="Solids"]
 position = Vector2(480, 288)
 shape = SubResource("Shape_ComtorDesk")
 
-[node name="Visual" type="Polygon2D" parent="Solids/ComtorDesk"]
-color = Color(0.55, 0.42, 0.3, 1)
-polygon = PackedVector2Array(-44, -12, 44, -12, 44, 12, -44, 12)
+[node name="Visual" type="Sprite2D" parent="Solids/ComtorDesk"]
+texture_filter = 1
+texture = ExtResource("15_comtor")
 
-[node name="EntranceDoor" type="ColorRect" parent="."]
-offset_left = 296.0
-offset_top = 344.0
-offset_right = 344.0
-offset_bottom = 348.0
-mouse_filter = 2
-color = Color(0.7, 0.6, 0.35, 1)
+[node name="EntranceDoor" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(320, 346)
+texture = ExtResource("16_door")
 
 [node name="ZoneLabels" type="Node2D" parent="."]
 
@@ -173,6 +188,7 @@ id = &"linh"
 display_name = "Linh"
 body_size = Vector2(12, 16)
 color = Color(0.85, 0.45, 0.3, 1)
+sprite_texture = ExtResource("17_linh")
 
 [node name="DocumentShelf" parent="Interactables" instance=ExtResource("3_interactable")]
 position = Vector2(270, 92)
@@ -181,6 +197,7 @@ id = &"document_shelf"
 display_name = "Document Shelf"
 body_size = Vector2(16, 40)
 color = Color(0.5, 0.45, 0.4, 1)
+sprite_texture = ExtResource("18_shelf")
 
 [node name="Trang" parent="Interactables" instance=ExtResource("3_interactable")]
 position = Vector2(500, 118)
@@ -189,6 +206,7 @@ id = &"trang"
 display_name = "Trang"
 body_size = Vector2(12, 16)
 color = Color(0.75, 0.35, 0.6, 1)
+sprite_texture = ExtResource("19_trang")
 label_offset = Vector2(0, 28)
 
 [node name="MeetingScreen" parent="Interactables" instance=ExtResource("3_interactable")]
@@ -198,6 +216,7 @@ id = &"meeting_screen"
 display_name = "Meeting Room Screen"
 body_size = Vector2(6, 64)
 color = Color(0.2, 0.25, 0.3, 1)
+sprite_texture = ExtResource("20_meeting")
 label_offset = Vector2(-44, 0)
 
 [node name="PcTerminal" parent="Interactables" instance=ExtResource("3_interactable")]
@@ -207,6 +226,7 @@ id = &"pc_terminal"
 display_name = "PC Terminal"
 body_size = Vector2(16, 16)
 color = Color(0.25, 0.4, 0.5, 1)
+sprite_texture = ExtResource("21_pc")
 label_offset = Vector2(-6, 0)
 
 [node name="Minh" parent="Interactables" instance=ExtResource("3_interactable")]
@@ -216,6 +236,7 @@ id = &"minh"
 display_name = "Minh"
 body_size = Vector2(12, 16)
 color = Color(0.35, 0.65, 0.75, 1)
+sprite_texture = ExtResource("22_minh")
 
 [node name="Hana" parent="Interactables" instance=ExtResource("3_interactable")]
 position = Vector2(422, 288)
@@ -224,6 +245,7 @@ id = &"hana"
 display_name = "Hana"
 body_size = Vector2(12, 16)
 color = Color(0.75, 0.55, 0.35, 1)
+sprite_texture = ExtResource("23_hana")
 
 [node name="EntranceSpawn" type="Marker2D" parent="."]
 position = Vector2(320, 316)
