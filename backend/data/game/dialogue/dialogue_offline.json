@@ -46,7 +46,7 @@
           },
           "not_held": {
             "defensive": "Decisions like that are made in meetings, not by me alone.",
-            "honest": "I'm not sure who settled it. It should be in the meeting notes or the spec."
+            "honest": "I'm not sure who settled it. It should be in the meeting notes."
           }
         },
         {
@@ -172,7 +172,7 @@
             "honest": "No. The last spec revision is from before that chat, so I tested the old requirement."
           },
           "not_held": {
-            "honest": "I can't tell you about chat. I only test against what's in the ticket and the spec."
+            "honest": "I can't tell you about chat. I only test against what's written in the spec."
           }
         },
         {
