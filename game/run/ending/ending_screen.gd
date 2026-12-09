@@ -39,7 +39,8 @@ func populate(ending_id: StringName, copy: EndingCopy, sheet: TruthSheet,
 			if template != null and sheet != null else null
 		if grade.blamed_wrong_person and variant != null:
 			_blame_note_label.visible = true
-			_blame_note_label.text = _format_blame_note(variant, template)
+			_blame_note_label.text = _format_blame_note(
+				variant, template, ending_id == EndingResolver.COVER_UP)
 		else:
 			_blame_note_label.visible = false
 
@@ -47,8 +48,11 @@ func populate(ending_id: StringName, copy: EndingCopy, sheet: TruthSheet,
 	_truth_label.text = _format_truth(sheet, template)
 
 
-func _format_blame_note(variant: CaseTemplate.Variant, template: CaseTemplate) -> String:
-	var lines: Array[String] = ["Wrong blame: Your report wrongly blamed someone who was not at fault."]
+func _format_blame_note(variant: CaseTemplate.Variant, template: CaseTemplate,
+		is_cover_up: bool) -> String:
+	var lead: String = "Wrong blame: You also wrongly blamed someone who was not at fault." \
+		if is_cover_up else "Wrong blame: Your report wrongly blamed someone who was not at fault."
+	var lines: Array[String] = [lead]
 	var not_to_blame: String = _npc_names(variant.not_to_blame, template)
 	if not not_to_blame.is_empty():
 		lines.append("Not to blame: %s" % not_to_blame)
@@ -76,7 +80,7 @@ func _format_truth(sheet: TruthSheet, template: CaseTemplate) -> String:
 	var variant: CaseTemplate.Variant = template.find_variant(sheet.root_cause_id) \
 		if template != null else null
 	var lines: Array[String] = [
-		"Hidden truth (%s):" % sheet.root_cause_id,
+		"Hidden truth:",
 		sheet.root_cause_description,
 		"Key facts:",
 	]

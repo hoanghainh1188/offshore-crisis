@@ -98,7 +98,23 @@ func test_cover_up_with_both_flags_shows_not_to_blame_note() -> void:
 	assert_eq((ending.get_node("%TitleLabel") as Label).text, "Cover-up")
 	var blame_note: Label = ending.get_node("%BlameNoteLabel") as Label
 	assert_true(blame_note.visible)
-	assert_string_contains(blame_note.text, "wrongly blamed")
+	assert_string_contains(blame_note.text, "also wrongly blamed")
+	assert_false((ending.get_node("%TruthLabel") as Label).text.contains(
+		String(GameState.truth_sheet.root_cause_id)), "no developer id shown to player")
+
+
+func test_wrong_culprit_shows_blame_note_and_not_to_blame() -> void:
+	await _submit_report()
+	_fake.answer_last(200, GradeFixtures.grade_body(
+		3, 3, 2, 2, true, false, "Blamed someone who followed the spec."))
+	await wait_process_frames(2)
+	await _continue_to_ending()
+	var ending: EndingScreen = _run.current_screen as EndingScreen
+	assert_eq((ending.get_node("%TitleLabel") as Label).text, "Wrong Culprit")
+	var blame_note: Label = ending.get_node("%BlameNoteLabel") as Label
+	assert_true(blame_note.visible)
+	assert_string_contains(blame_note.text, "Not to blame:")
+	assert_false(blame_note.text.contains("also wrongly blamed"))
 
 
 func test_no_report_opens_escalation_and_new_case_resets_run() -> void:

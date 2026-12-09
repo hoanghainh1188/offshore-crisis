@@ -10,3 +10,9 @@
   - Ending titles and summaries live in `game/run/ending/endings_data.json` (not hardcoded).
   - Viewport is **640×360** (`project.godot`), so `EndingScreen` must be tested at 640×360 with longest-case content.
   - Added `[ending] id=<ending> source=<ai|keywords|none>` log line and `Graded offline` indicator for keyword-graded runs.
+
+## 2026-12-09 — Implementation & PR #58 Review Fixes
+
+- Implemented `EndingThresholds`, `EndingCopy`, `EndingResolver`, `EndingScreen`, `MeetingPlaceholder` Continue button, and `Run` flow (`bf31d51`).
+- Updated `docs/gdd.md` §11 with the 5 endings and 6-step priority order.
+- Addressed PR #58 review feedback: removed developer `root_cause_id` from `_format_truth`, updated `follow_up_required.summary` (logged in `playtest/tuning-log.md`), added `"also"` to the Cover-up wrong-blame note, and added an integration test for `Wrong Culprit` blame notes.
