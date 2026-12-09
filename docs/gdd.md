@@ -310,4 +310,4 @@ The ending screen shows: the ending, scores (or no-report note, plus `Graded off
 - Exact real-time limit (12, 15 or 20 minutes?) — decide after first playtest.
 - Should wrong questions have a cost beyond time (for example, an NPC becomes less open)?
 - How much Japanese text to show, and how to explain it without slowing the player?
-- Art style and asset pack for the office.
+- ~~Art style and asset pack for the office.~~ Resolved: top-down 2D pixel art (`game/assets/art/`, CC0).

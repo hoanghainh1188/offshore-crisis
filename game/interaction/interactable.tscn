@@ -8,6 +8,9 @@ script = ExtResource("1_interactable")
 
 [node name="Visual" type="Polygon2D" parent="."]
 
+[node name="Sprite" type="Sprite2D" parent="."]
+texture_filter = 1
+
 [node name="BodyShape" type="CollisionShape2D" parent="."]
 
 [node name="InteractionArea" type="Area2D" parent="."]

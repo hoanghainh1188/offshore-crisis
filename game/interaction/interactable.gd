@@ -17,6 +17,7 @@ const LABEL_WIDTH: float = 100.0
 ## instances never share (and accidentally resize) one shape resource.
 @export var body_size: Vector2 = Vector2(12.0, 16.0)
 @export var color: Color = Color(0.85, 0.45, 0.3)
+@export var sprite_texture: Texture2D = null
 ## Nudges the name label, e.g. away from a wall where it would be cut off.
 @export var label_offset: Vector2 = Vector2.ZERO
 @export var tuning: InteractionTuning = preload("res://interaction/interaction_tuning.tres")
@@ -24,6 +25,7 @@ const LABEL_WIDTH: float = 100.0
 @onready var _body_shape: CollisionShape2D = $BodyShape
 @onready var _area_shape: CollisionShape2D = $InteractionArea/AreaShape
 @onready var _visual: Polygon2D = $Visual
+@onready var _sprite: Sprite2D = $Sprite
 @onready var _label: Label = $NameLabel
 
 
@@ -31,8 +33,15 @@ func _ready() -> void:
 	_body_shape.shape = _make_rect(body_size)
 	_area_shape.shape = _make_rect(body_size + Vector2.ONE * tuning.interaction_margin * 2.0)
 	var half: Vector2 = body_size / 2.0
-	_visual.polygon = PackedVector2Array([-half, Vector2(half.x, -half.y), half, Vector2(-half.x, half.y)])
-	_visual.color = color
+	if sprite_texture != null:
+		_sprite.texture = sprite_texture
+		_sprite.visible = true
+		_visual.visible = false
+	else:
+		_sprite.visible = false
+		_visual.visible = true
+		_visual.polygon = PackedVector2Array([-half, Vector2(half.x, -half.y), half, Vector2(-half.x, half.y)])
+		_visual.color = color
 	_label.text = display_name
 	# Fixed-width, centered label so long names stay centered over the target.
 	_label.size = Vector2(LABEL_WIDTH, 12.0)
