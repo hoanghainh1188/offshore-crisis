@@ -17,10 +17,16 @@ class Fact:
 	extends RefCounted
 	var id: StringName
 	var text: String
+	## Optional phrasing per artifact type (e.g. commit-line wording for git_log).
+	var artifact_text: Dictionary[StringName, String] = {}
 	## Possible holders, in "npc:<id>" or "artifact:<type>" form.
 	var holders: Array[String] = []
 	## Red herrings only: NPCs a report would wrongly blame if it took this lead as the cause.
 	var implicates: Array[StringName] = []
+
+
+	func text_for_artifact(type: StringName) -> String:
+		return artifact_text.get(type, text)
 
 
 class Npc:
