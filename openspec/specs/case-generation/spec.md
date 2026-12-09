@@ -27,22 +27,29 @@ names and events SHALL be fictional.
   one immediate fix and one prevention measure, and blame data
 
 ### Requirement: Facts and holders
-Every fact (chain fact or red herring) SHALL have an id unique within the template, a
-one-line text, and one or more possible holders. A holder SHALL be either an NPC
-(`npc:<id>`, one of the template's NPCs) or an artifact (`artifact:<type>`, where type is
-one of `ticket`, `git_log`, `chat_log`, `spec_doc`, `meeting_notes`).
+Every fact (chain fact or red herring) SHALL have a unique id within the template, a
+one-line text, and one or more holders: `npc:<id>` (a template NPC) or `artifact:<type>`
+(`ticket`, `git_log`, `chat_log`, `spec_doc`, `meeting_notes`). A fact MAY also map any
+of its artifact holders to an optional non-empty one-line phrasing for that artifact.
 
 #### Scenario: Holder ids use the interaction format
 - **WHEN** a fact's holders are read
 - **THEN** each holder looks like `npc:hana` or `artifact:chat_log`
 
+#### Scenario: Optional per-artifact phrasing is loaded
+- **WHEN** a fact defines per-artifact phrasing for `git_log` alongside its shared `text`
+- **THEN** loading succeeds and preserves both the shared `text` and the `git_log` phrasing
+
+#### Scenario: Missing per-artifact phrasing is valid
+- **WHEN** a fact omits per-artifact phrasing
+- **THEN** loading succeeds and the fact uses only its shared `text`
+
 ### Requirement: Invalid template is refused
-Loading a template SHALL fail when it is not valid: a required field is missing, a fact id
-is repeated, a chain has fewer than 2 or more than 4 facts, a holder or attitude is not
-allowed, the red herring pool is empty, or blame data breaks a rule in "Blame data per root
-cause", "Every NPC is classified in every variant" or "Red herrings name who they would
-wrongly accuse". On failure no template SHALL be returned and the error SHALL name the file
-and the problem.
+Loading a template SHALL fail when invalid: a required field is missing, a fact id repeats,
+a chain has <2 or >4 facts, a holder or attitude is disallowed, `red_herrings` is empty,
+per-artifact phrasing maps an unheld/unknown key or empty string, or blame/implicates rules
+break. On failure no template SHALL be returned and the error SHALL name the file and
+problem.
 
 #### Scenario: Missing field
 - **WHEN** a template without a `variants` field is loaded
@@ -86,6 +93,15 @@ and the problem.
 #### Scenario: Implicates on a chain fact
 - **WHEN** a chain fact has an `implicates` field
 - **THEN** loading fails with an error that names the fact id and `implicates`
+
+#### Scenario: Unknown artifact type in per-artifact phrasing
+- **WHEN** a fact defines per-artifact phrasing for an unknown key such as `email` or an
+  artifact type not in that fact's `holders`
+- **THEN** loading fails with an error that names the fact id and that key
+
+#### Scenario: Empty per-artifact phrasing
+- **WHEN** a fact defines an empty or whitespace-only string in its per-artifact phrasing
+- **THEN** loading fails with an error that names the fact id and that artifact type
 
 ### Requirement: Truth Sheet content
 Generating a case SHALL produce a Truth Sheet with: the chosen `root_cause` (variant id and
