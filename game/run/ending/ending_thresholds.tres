@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EndingThresholds" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://run/ending/ending_thresholds.gd" id="1_thresholds"]
+
+[resource]
+script = ExtResource("1_thresholds")
+trust_min_accuracy = 2
+trust_min_honesty = 3
+trust_min_solution_sum = 4
+escalation_max_accuracy = 1
