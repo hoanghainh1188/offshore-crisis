@@ -192,3 +192,68 @@ func test_hana_protective_holds_unconfirmed_note() -> void:
 			assert_eq(answer.reveals, &"fact_lit_unconfirmed_note")
 			return
 	fail_test("expected at least one seed where protective Hana holds fact_lit_unconfirmed_note")
+
+
+func _named_sources(line: String) -> Array[String]:
+	var lower: String = line.to_lower()
+	# Match phrases that direct the player to check or ask a source, rather than echoing
+	# the question's subject (for example "how the ticket ended up" or "about chat").
+	var referral_patterns: Dictionary[String, Array] = {
+		"artifact:ticket": ["\\b(?:check|in|see|look at|read) (?:the )?ticket\\b", "\\bticket (?:would|should|has)\\b"],
+		"artifact:git_log": ["\\bgit log\\b"],
+		"artifact:chat_log": ["\\b(?:check|in|see|look at|read) (?:the )?(?:chat log|chats|team chat)\\b", "\\bteam chat has\\b"],
+		"artifact:spec_doc": ["\\b(?:check|in|see|look at|read) (?:the )?(?:spec document|spec)\\b", "\\bspec(?: document)? (?:in the folder |would |should )?has\\b", "\\bor the spec\\b"],
+		"artifact:meeting_notes": ["\\b(?:check|in|see|look at|read) (?:the )?meeting notes\\b", "\\bmeeting notes (?:should|would|has)\\b", "\\bwhoever took the notes\\b"],
+		"npc:tanaka": ["\\b(?:ask|check with) (?:the )?(?:client|tanaka)\\b", "\\b(?:client|tanaka)(?:-san)? (?:remembers|would|might)\\b"],
+		"npc:linh": ["\\b(?:ask|check with) linh\\b"],
+		"npc:minh": ["\\b(?:ask|check with) minh\\b"],
+		"npc:trang": ["\\b(?:ask|check with) trang\\b"],
+		"npc:hana": ["\\b(?:ask|check with) hana\\b"],
+	}
+	var found: Array[String] = []
+	for holder_id: String in referral_patterns:
+		for pattern: String in referral_patterns[holder_id]:
+			var rx: RegEx = RegEx.create_from_string(pattern)
+			if rx.search(lower) != null:
+				found.append(holder_id)
+				break
+	return found
+
+
+func _honest_not_held_violation(line: String, npc: StringName, fact: CaseTemplate.Fact) -> String:
+	var other_holders: Array[String] = []
+	var self_holder: String = "npc:%s" % npc
+	for holder: String in fact.holders:
+		if holder != self_holder:
+			other_holders.append(holder)
+	var named: Array[String] = _named_sources(line)
+	if named.is_empty():
+		return ""
+	for source: String in named:
+		if not other_holders.has(source):
+			return "names '%s' which is not in other_holders %s" % [source, other_holders]
+	if named.size() < other_holders.size():
+		return "points to %s when other_holders has %s" % [named, other_holders]
+	return ""
+
+
+func test_honest_not_held_only_points_to_guaranteed_source() -> void:
+	var facts_by_id: Dictionary[StringName, CaseTemplate.Fact] = {}
+	for fact: CaseTemplate.Fact in _template.red_herrings:
+		facts_by_id[fact.id] = fact
+	for variant: CaseTemplate.Variant in _template.variants:
+		for fact: CaseTemplate.Fact in variant.chain:
+			facts_by_id[fact.id] = fact
+
+	# Negative check: pointing only to chat_log when tanaka can also hold the fact is flagged.
+	var multi_fact: CaseTemplate.Fact = facts_by_id[&"fact_coc_chat_agreement"]
+	assert_ne(_honest_not_held_violation("Check the chat log.", &"linh", multi_fact), "")
+
+	for npc: StringName in [&"linh", &"trang", &"hana"]:
+		for question: DialogueData.Question in _data.questions_for(npc):
+			if question.fact == &"":
+				continue
+			var fact: CaseTemplate.Fact = facts_by_id[question.fact]
+			var line: String = question.not_held.get(&"honest", "")
+			var violation: String = _honest_not_held_violation(line, npc, fact)
+			assert_eq(violation, "", "%s.%s honest not_held: %s" % [npc, question.id, violation])
